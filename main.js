@@ -114,6 +114,7 @@ function decorateBook(index, button) {
   art.style.backgroundPosition=`${100*x/(1672-width)}% ${100*y/(941-height)}%`;
   const title=document.createElement("span");
   title.className="spineTitle";
+  button.dataset.spine=index;
   title.textContent=projects[index][0];
   title.setAttribute("aria-hidden","true");
   button.append(art,title);
@@ -129,14 +130,17 @@ function liftBook(index, button) {
     $("article").scrollTop=0;
   },reduce.matches?0:260);
 }
-function studentCard(button){
-  const origin = button.querySelector(".badgeFace").getBoundingClientRect();
-  modal.classList.add("studentViewer");
-  show('<figure class="studentCard"><img src="taarun-portrait.webp" alt="Taarun Karthik"><figcaption><small>Student ID · Bengaluru</small><h2>Taarun Karthik</h2><p>I’m a Computer Science and Engineering student at Amrita Bengaluru. I build developer tools like BlastRadius and helped create Exit Code 0, a debugging contest for our IEEE Computer Society chapter.</p></figcaption></figure>');
-  const card = modal.querySelector('.studentCard');
+function badgeTransform(card) {
+  const origin = $(".badgeFace").getBoundingClientRect();
   const target = card.getBoundingClientRect();
+  return `translate(${origin.left-target.left}px, ${origin.top-target.top}px) scale(${origin.width/target.width}, ${origin.height/target.height}) skewX(-18deg)`;
+}
+function studentCard(){
+  modal.classList.add("studentViewer");
+  show('<figure class="studentCard"><img src="taarun-portrait.webp" alt="Taarun Karthik"><figcaption><small>Student ID · Bengaluru</small><h2>Taarun Karthik</h2><p>I study computer science at Amrita Bengaluru. I like figuring out how pieces of software fit together. That curiosity led me to build BlastRadius, a tool that shows which files depend on the one I’m changing.</p></figcaption></figure>');
+  const card = modal.querySelector('.studentCard');
   if (!reduce.matches) card.animate([
-    {transform:`translate(${origin.left-target.left}px, ${origin.top-target.top}px) scale(${origin.width/target.width}, ${origin.height/target.height}) skewX(-18deg)`},
+    {transform:badgeTransform(card)},
     {transform:'none'}
   ], {duration:480,easing:'cubic-bezier(.18,.75,.22,1)'});
 }
@@ -198,7 +202,24 @@ function show(h) {
   $("article").innerHTML = h;
   modal.showModal();
 }
-$("#dismiss").onclick = () => modal.close();
+function dismissViewer() {
+  const card = modal.querySelector(".studentCard");
+  if (!card || reduce.matches) return modal.close();
+  if (card.dataset.closing) return;
+  card.dataset.closing = "true";
+  const current = getComputedStyle(card).transform;
+  card.getAnimations().forEach(animation => animation.cancel());
+  const exit = card.animate([{transform:current},{transform:badgeTransform(card)}],
+    {duration:360,easing:"cubic-bezier(.48,.04,.8,.55)",fill:"forwards"});
+  exit.onfinish = () => modal.close();
+}
+$("#dismiss").onclick = dismissViewer;
+modal.addEventListener("cancel", event => {
+  if (modal.classList.contains("studentViewer")) {
+    event.preventDefault();
+    dismissViewer();
+  }
+});
 function quick() {
   show(
     intro +
