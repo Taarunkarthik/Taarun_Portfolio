@@ -71,19 +71,14 @@ function funky(side) {
   effect.volume = music.volume;
   effect.play().catch(() => say("Audio unavailable"));
 }
+const cameraClick = new Audio("camera-click.mp3");
+cameraClick.preload = "auto";
 function shutter() {
-  ctx ??= new AudioContext();
-  ctx.resume();
-  const now=ctx.currentTime,volume=music.volume;
-  for(const [delay,duration] of [[0,.035],[.08,.065]]){
-    const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
-    const data=buffer.getChannelData(0);
-    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/data.length*7);
-    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-    source.buffer=buffer;filter.type="highpass";filter.frequency.value=650;
-    gain.gain.value=volume*.9;
-    source.connect(filter).connect(gain).connect(ctx.destination);source.start(now+delay);
-  }
+  effect?.pause();
+  effect = cameraClick;
+  cameraClick.volume = music.volume;
+  cameraClick.currentTime = 0;
+  cameraClick.play().catch(() => say("Camera audio unavailable"));
 }
 function board() {
   modal.classList.add("photoViewer");

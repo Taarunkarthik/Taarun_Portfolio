@@ -1441,3 +1441,14 @@
 .photoViewer #sign{align-self:center;flex:none;font-size:12px;padding:6px 14px;color:#bbb}
 .photosWindow .pane{padding:14px}
 @media(max-width:600px){.photoViewer article{padding:60px 12px 12px}.photoViewer .gallery footer button{flex-basis:50px;width:50px;height:44px}}
+#power{overflow:hidden;isolation:isolate;background:#0e101b;animation:powerFade .65s both}
+#power img{border-radius:22%;box-shadow:0 0 65px #a68abb42}
+#power.sleep{background:radial-gradient(ellipse at 50% 70%,#282d55,#08091a 75%)}
+#power.sleep img{animation:sleepDrift 4s ease-in-out infinite alternate}
+#power.restart:after{content:"";width:min(170px,40vw);height:3px;border-radius:9px;background:#e7ad87;animation:bootLine 2s ease-out both}
+#power.shutdown:before{content:"";position:absolute;inset:0;pointer-events:none;background:#faf4e8;animation:powerOff .8s both}
+@keyframes powerFade{from{opacity:0}to{opacity:1}}
+@keyframes sleepDrift{to{transform:translateY(-8px);opacity:.48}}
+@keyframes bootLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes powerOff{0%{transform:scaleY(1);opacity:.26}65%{transform:scaleY(.004);opacity:.8}100%{transform:scale(0,.004);opacity:0}}
+@media(prefers-reduced-motion:reduce){#power,#power img,#power:before,#power:after{animation:none!important}#power.shutdown:before{display:none}}

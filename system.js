@@ -95,9 +95,9 @@ export function system({ api, apps, wins, open, desk }) {
     }
     let cover = document.createElement("div");
     cover.id = "power";
-    cover.className = "boot";
+    cover.className = "boot "+(kind==="Sleep"?"sleep":kind==="Restarting…"?"restart":"shutdown");
     cover.innerHTML =
-      apple +
+      '<img src="/tk.svg" width="74" height="74" alt="TK">' +
       "<span>" +
       kind +
       "</span><button>Return to desktop</button><button>Back to room</button>";
@@ -122,7 +122,7 @@ export function system({ api, apps, wins, open, desk }) {
     if (kind === "Restarting…")
       setTimeout(() => {
         if (cover.isConnected) wake.click();
-      }, 1200);
+      }, 2100);
   }
   const launch = (id) => () => open(id);
   const list = Object.keys(apps).map((id) => [apps[id][0], launch(id)]);
