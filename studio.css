@@ -1516,3 +1516,7 @@
 .deskBook[data-spine="2"] .spineTitle{left:44%}
 .deskBook[data-spine="3"] .spineTitle,.deskBook[data-spine="4"] .spineTitle{color:#492b14;text-shadow:0 1px #ecc58a}
 #modal.studentViewer:has([data-closing])::backdrop{transition:background .35s,backdrop-filter .35s;background:transparent;backdrop-filter:blur(0)}
+#room.entering .hot{visibility:hidden;pointer-events:none}
+.deskBook[data-spine] .spineTitle{inset:12% 0 6%;font-size:clamp(8px,.62cqw,13px);letter-spacing:0;line-height:1}
+.deskBook[data-spine="1"] .spineTitle{inset:4% 0 32%}
+.scenery .backToBoard{margin:14px 0 0;padding:7px 12px;color:#fff;background:#12141791;border:1px solid #fff4;border-radius:20px;font:500 13px system-ui}

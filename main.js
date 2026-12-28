@@ -1,7 +1,7 @@
 import { tracks, current } from "./tracks.js";
 import { details } from "./data.js";
 import projectPage from "./apps/projects.js";
-import gallery, { pins } from "./apps/photos.js";
+import { pins } from "./apps/photos.js";
 import { intro, journey, links, projects, esc, ready, github } from "./data.js";
 const $ = (s) => document.querySelector(s),
   stage = $("#stage"),
@@ -81,7 +81,7 @@ function shutter() {
   cameraClick.play().catch(() => say("Camera audio unavailable"));
 }
 function board() {
-  modal.classList.remove("photoViewer");
+  modal.classList.remove("photoViewer","scenery");
   show('<section class="cork" aria-label="Pinboard">'+pins.map(({file,label})=>`<button aria-label="${label}"><img src="${file}" alt=""></button>`).join("")+'</section><button id="sign">Sign guestbook →</button>');
   const boardView=$(".cork");
   const origin=$('[aria-label="Pinboard"].hot').getBoundingClientRect();
@@ -91,18 +91,25 @@ function board() {
     {transform:"none",opacity:1}
   ],{duration:420,easing:"cubic-bezier(.2,.75,.2,1)"});
   $("article").querySelectorAll(".cork button").forEach((button,index)=>button.onclick=()=>{
-    modal.classList.add("photoViewer");
-    gallery($("article"),{index});
-    const back=document.createElement("button");
-    back.id="sign";back.textContent="Back to pinboard";back.onclick=board;
-    $(".gallery").append(back);
+    const {file,label}=pins[index];
+    const caption=[
+      "The last light catches the tower above the rooftops. Windows glow floor by floor as evening settles over the city.",
+      "One tree stands against the sunset. Its branches spread across a narrow band of amber before the sky turns dark.",
+      "A golden retriever leans toward the camera. Warm light picks out the soft fur around its ears.",
+      "Headlights stretch across the wet pavement. In the gap between the buildings, the sky still holds a little of the evening sun."
+    ][index];
+    modal.classList.add("scenery");
+    modal.style.setProperty("--print",`url("${file}")`);
+    show(`<figure><img src="${file}" alt="${label}"><figcaption><h2>${label}</h2><p>${caption}</p><button class="backToBoard">‹ Back to pinboard</button></figcaption></figure>`);
+    $(".backToBoard").onclick=()=>{board();$(".cork").children[index].focus({preventScroll:true})};
+    $("#dismiss").focus({preventScroll:true});
   });
   $("#sign").onclick=()=>{modal.close();enter("guestbook")};
 }
 // Coordinates on the 1672 × 941 room photograph, from left to right.
 const bookSpines = [
-  [0, 496, 36, 190], [36, 495, 45, 188], [81, 510, 38, 175],
-  [119, 511, 21, 176], [140, 525, 28, 163], [168, 525, 38, 165]
+  [0, 502, 17, 184], [82, 518, 19, 167], [102, 519, 16, 166],
+  [119, 511, 21, 176], [140, 533, 15, 155], [168, 525, 38, 165]
 ];
 let bookTimer;
 function decorateBook(index, button) {
