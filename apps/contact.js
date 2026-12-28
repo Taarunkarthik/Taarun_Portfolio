@@ -40,6 +40,8 @@ export default (p) => {
         throw Error();
       }
       f.reset();
+      status.tabIndex = -1;
+      status.focus({ preventScroll: true });
       status.textContent = "Message sent to Taarun.";
     } catch {
       if (status.textContent === "Sending…")

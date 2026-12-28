@@ -168,9 +168,46 @@
   font: inherit;
   accent-color: #087ef6;
 }
-.win :is(input, textarea):focus {
-  outline: 3px solid #1488fa55;
+.win :is(input, textarea, select):focus,
+#menu input:focus {
+  outline: none;
+  box-shadow: inset 0 -2px #2886ed;
 }
+.win :is(input, select, textarea):focus-visible,
+#menu input:focus-visible {
+  outline: 2px solid #247de7;
+  outline-offset: 2px;
+}
+.win :is(button, .bar),
+#desktop header,
+#dock,
+#menu button {
+  user-select: none;
+}
+.win textarea {
+  resize: none;
+}
+.contactWindow .compose :is(input, textarea):focus {
+  outline: none;
+  box-shadow: inset 0 -2px #2480e6;
+  background: #f7fbff;
+}
+.contactWindow .compose label {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+}
+.contactWindow .compose textarea {
+  display: block;
+  padding: 12px 8px;
+  border-radius: 6px;
+}
+.contactWindow .compose label input {
+  padding-inline: 8px;
+}
+.contactWindow .compose footer {
+  margin-top: 12px;
+}
+
 :is(
     .aboutWindow,
     .contactWindow,
@@ -453,28 +490,6 @@
 }
 .clockWindow button {
   background: #984b00;
-}
-.finderWindow .pane {
-  background: white;
-  --s: 48px;
-}
-.finderWindow .pane button {
-  width: 90px;
-  color: #292934;
-  background: transparent;
-  font-size: 13px;
-}
-.finderWindow .pane button:hover {
-  background: #e0edff;
-}
-.finderWindow .pane button > * {
-  display: block;
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 7px;
-}
-.finderWindow .pane .calIcon {
-  display: flex;
 }
 .aboutWindow .pane {
   background: linear-gradient(#e1edff, white 70%);
@@ -1233,3 +1248,183 @@
     padding-bottom: 3px;
   }
 }
+.win.finderWindow {
+  background: #f7f9fdcf;
+  backdrop-filter: blur(28px) saturate(145%);
+  width: min(830px, 96vw);
+  height: min(585px, 83vh);
+}
+.finderWindow .pane {
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+  color: #242934;
+}
+.finderWindow aside {
+  flex: 0 0 163px;
+  padding: 20px 10px;
+  border-right: 1px solid #0001;
+  overflow: auto;
+}
+.finderWindow aside small {
+  display: block;
+  font-weight: 600;
+  color: #626a77;
+  margin: 0 10px 9px;
+}
+.finderWindow .pane button {
+  color: inherit;
+  background: transparent;
+  margin: 0;
+  font: 500 13px system-ui;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.finderWindow aside button {
+  width: 100%;
+  padding: 7px 9px;
+}
+.finderWindow aside button:before {
+  content: attr(data-symbol);
+  color: #0072e5;
+  font-size: 19px;
+}
+.finderWindow aside button[aria-pressed="true"] {
+  background: #0a73dd;
+  color: white;
+}
+.finderWindow aside button[aria-pressed="true"]:before {
+  color: white;
+}
+.finderWindow .pane button:hover {
+  background: #1678ef18;
+  color: #13519a;
+}
+.finderWindow .catalog {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.findBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #e7eaf0;
+}
+.findBar h2 {
+  font-size: 19px;
+  margin: 0 auto 0 0;
+}
+.findBar input {
+  margin: 0;
+  width: 40%;
+  max-width: 245px;
+  padding: 6px 10px;
+  background: #f5f6f8;
+  border: 1px solid #dfe2e8;
+  font-size: 13px;
+}
+.finderWindow .findBar button {
+  font-size: 22px;
+  padding: 2px 9px;
+  background: #edf0f5;
+}
+.appGrid {
+  display: grid;
+  flex: 1;
+  overflow: auto;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  padding: 14px;
+  gap: 7px;
+  --s: clamp(43px, 7cqw, 70px);
+}
+.finderWindow .appGrid button {
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 2px;
+  border-radius: 14px;
+}
+.appGrid button > * {
+  width: var(--s);
+  height: var(--s);
+  border-radius: 24%;
+  filter: drop-shadow(0 3px 4px #18213825);
+  flex: none;
+}
+.appGrid .calIcon {
+  padding-top: calc(var(--s) * 0.08);
+  line-height: 1.15;
+}
+.appGrid .contact path,
+.appGrid .music path {
+  fill: white;
+}
+.appGrid .contact path {
+  stroke: #2680e1;
+}
+.appGrid .projects path {
+  fill: #bdeaff;
+}
+.appGrid p {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 28px;
+}
+.appGrid.rows {
+  grid-template-columns: 1fr;
+  --s: 30px;
+  gap: 0;
+}
+.finderWindow .rows button {
+  flex-direction: row;
+  justify-content: start;
+  padding: 7px 12px;
+  gap: 14px;
+}
+.appGrid.rows button:nth-child(odd) {
+  background: #f3f6fb;
+}
+.catalog footer {
+  text-align: center;
+  color: #666e7c;
+  border-top: 1px solid #e6e8ef;
+  background: #f9fafc;
+  padding: 6px;
+  font-size: 12px;
+}
+@container (max-width:625px) {
+  .finderWindow .pane {
+    flex-direction: column;
+  }
+  .finderWindow aside {
+    display: flex;
+    overflow: auto;
+    flex: none;
+    padding: 5px;
+  }
+  .finderWindow aside small,
+  .finderWindow aside button:before {
+    display: none;
+  }
+  .finderWindow aside button {
+    font-size: 12px;
+    justify-content: center;
+    padding: 7px;
+  }
+  .findBar {
+    padding: 10px;
+  }
+  .findBar h2 {
+    font-size: 16px;
+  }
+  .appGrid {
+    padding: 7px;
+    grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  }
+}
+#desktop .contactWindow .compose textarea {resize:none;padding:12px 8px} .contactWindow .compose [role=status]:focus {outline:none}

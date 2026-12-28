@@ -517,18 +517,7 @@ export function system({ api, apps, wins, open, desk }) {
           batteryText,
         });
       else if (id === "calendar") calApp(p);
-      else if (id === "finder") {
-        p.innerHTML = "<h2>Applications</h2>";
-        for (let [key, [name]] of Object.entries(apps).slice(1)) {
-          let b = document.createElement("button");
-          b.append(
-            dock.querySelector("." + key).firstElementChild.cloneNode(true),
-            document.createTextNode(name),
-          );
-          b.onclick = launch(key);
-          p.append(b);
-        }
-      } else return false;
+      else return false;
       return true;
     },
     icon(b, id) {
