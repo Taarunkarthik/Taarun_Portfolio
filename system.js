@@ -200,7 +200,7 @@ export function system({ api, apps, wins, open, desk }) {
       ["Edit Widgets…", edit],
       ["Change wallpaper", () => wallpaper()],
       ["Toggle full screen", full],
-      ["Show desktop", () => wins.forEach((w) => (w.hidden = true))],
+      ["Show desktop", () => wins.forEach((w) => w.minimize())],
     ],
     Go: [
       ["Back to room", api.leave],
@@ -211,7 +211,7 @@ export function system({ api, apps, wins, open, desk }) {
     Window: [
       ["Minimize", () => front()?.querySelectorAll("button")[1].click()],
       ["Zoom", () => front()?.querySelectorAll("button")[2].click()],
-      ["Restore all", () => wins.forEach((w) => (w.hidden = false))],
+      ["Restore all", () => wins.forEach((w) => w.restore())],
     ],
     Help: [
       [

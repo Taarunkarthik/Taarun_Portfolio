@@ -1,4 +1,4 @@
-import { projects, esc, github } from "../data.js";
+import { projects, details, esc, github } from "../data.js";
 const stories = {
   "MSpectra-2026-Submissions": [
     "#3454ca",
@@ -38,7 +38,7 @@ const stories = {
     "Capture a road incident and the affected area.",
     "Apply confirmed changes to the Neo4j graph in a transaction.",
     "Run Dijkstra’s algorithm against the updated road costs and vehicle constraints.",
-    "The useful part of this demo is watching a route change when a road becomes unavailable. It is a university prototype for studying graph updates, not a dispatch service.",
+    "Comparing paths before and after a closure lets me check whether the graph update changed the right roads. The prototype uses simulated routing scenarios for coursework.",
   ],
   "cloud-removal": [
     "#23648b",
@@ -112,7 +112,7 @@ export default (p) => {
     p.scrollTop = 0;
   }
   function view(i) {
-    let [n, r, t, d, url] = projects[i],
+    let [n, r, t, d] = projects[i],
       story = stories[r];
     p.innerHTML =
       '<button>‹ All projects</button> <a target="_blank" rel="noopener" href="' +
@@ -120,11 +120,6 @@ export default (p) => {
       "/" +
       encodeURIComponent(r) +
       '">Source ↗</a> ' +
-      (url?.startsWith("https://")
-        ? '<a target="_blank" rel="noopener" href="' +
-          esc(url) +
-          '">Live demo ↗</a>'
-        : "") +
       "<h2>" +
       esc(n) +
       "</h2><p>" +
@@ -136,6 +131,8 @@ export default (p) => {
           story[1] +
           "</h3><p>" +
           story[2] +
+          "</p><h3>How it works</h3><p>" +
+          esc(details[r]) +
           '</p><div class="flow">' +
           story[3]
             .split("|")
@@ -157,13 +154,6 @@ export default (p) => {
       );
       buttons[0].click();
     }
-    if (url?.startsWith("https://jarvis-psi-black.vercel.app/"))
-      p.insertAdjacentHTML(
-        "beforeend",
-        '<iframe loading="lazy" sandbox="allow-scripts allow-forms allow-same-origin" title="JARVIS preview" src="' +
-          esc(url) +
-          '"></iframe>',
-      );
     p.scrollTop = 0;
   }
   list();

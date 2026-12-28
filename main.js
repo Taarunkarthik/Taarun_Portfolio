@@ -1,3 +1,4 @@
+import { details } from "./data.js";
 import gallery from "./apps/photos.js";
 import { intro, journey, links, projects, esc, ready, github } from "./data.js";
 const $ = (s) => document.querySelector(s),
@@ -123,6 +124,8 @@ function quick() {
             esc(t) +
             "</small><p>" +
             esc(d) +
+            "<br><br>" +
+            esc(details[r] || "") +
             "</p>",
         )
         .join("") +
@@ -217,6 +220,7 @@ if (!reduce.matches && !q.has("desktop") && !q.has("open")) {
 async function enter(app, instant = false) {
   if (busy) return;
   busy = true;
+  room.classList.add("entering");
   beep(410);
   let mod = import("./desktop.js");
   if (!instant && !reduce.matches) {
@@ -280,6 +284,7 @@ async function enter(app, instant = false) {
     });
   }
   room.hidden = true;
+  room.classList.remove("entering");
   desk.hidden = false;
   busy = false;
   os ??= (await mod).init({
@@ -332,6 +337,20 @@ function leave() {
 }
 glass.onclick = () => enter();
 const spots = [
+  [
+    "Monitor light",
+    593,
+    205,
+    484,
+    58,
+    () => {
+      const off = room.classList.toggle("barOff");
+      document
+        .querySelector('[aria-label="Monitor light"]')
+        .setAttribute("aria-pressed", String(!off));
+      say(off ? "Monitor light off" : "Monitor light on");
+    },
+  ],
   ["Desk lamp", 160, 276, 162, 143, () => room.classList.toggle("off")],
   ["Mountain print", 209, 131, 230, 144],
   ["Headphones", 265, 402, 122, 138, "music"],
@@ -380,6 +399,7 @@ for (let [name, x, y, w, h, action] of spots) {
   let b = document.createElement("button");
   b.className = "hot";
   b.ariaLabel = name;
+  if (name === "Monitor light") b.setAttribute("aria-pressed", "true");
   b.style.cssText =
     "left:" +
     x / 16.72 +

@@ -59,17 +59,34 @@ export function init(api) {
     menu = $("#menu"),
     wins = new Map();
   let z = 1;
+  function bounds() {
+    const bottom =
+      Math.max(0, innerHeight - $("#dock").getBoundingClientRect().top) + 5;
+    desk.style.setProperty("--dock-space", bottom + "px");
+    return bottom;
+  }
+  new ResizeObserver(() => {
+    if (!desk.hidden) {
+      bounds();
+      wins.forEach((w) => {
+        if (!w.hidden) fit(w, w.offsetLeft, w.offsetTop);
+      });
+    }
+  }).observe($("#dock"));
+  bounds();
   const shell = system({ api, apps, wins, open, desk });
   function focus(w) {
     w.hidden = false;
+    w.dock?.classList.remove("minimized");
     w.style.zIndex = ++z;
     w.focus({ preventScroll: true });
   }
   function fit(w, x, y) {
+    if (w.classList.contains("big")) return;
     w.style.left =
       Math.min(Math.max(x, 0), Math.max(0, innerWidth - w.offsetWidth)) + "px";
     w.style.top =
-      Math.max(34, Math.min(y, innerHeight - w.offsetHeight - 65)) + "px";
+      Math.max(34, Math.min(y, innerHeight - w.offsetHeight - bounds())) + "px";
   }
   addEventListener("resize", () =>
     wins.forEach((w) => {
@@ -106,22 +123,37 @@ export function init(api) {
       (innerHeight - w.offsetHeight) / 2 - 24 + wins.size * 8,
     );
     const dock = $("#dock ." + id);
+    w.dock = dock;
     dock.classList.add("running");
     let bar = w.firstChild,
       [close, min, max] = bar.children;
     w.onpointerdown = () => (w.style.zIndex = ++z);
+    w.onfocusin = () => {
+      w.style.zIndex = ++z;
+    };
     close.onclick = () => {
       w.cleanup?.();
       w.remove();
       wins.delete(id);
-      dock.classList.remove("running");
+      dock.classList.remove("running", "minimized");
       dock.focus();
     };
-    min.onclick = () => {
+    min.onclick = w.minimize = () => {
+      dock.classList.add("minimized");
       w.hidden = true;
       dock.focus();
     };
-    max.onclick = () => w.classList.toggle("big");
+    w.restore = () => {
+      focus(w);
+      fit(w, w.offsetLeft, w.offsetTop);
+    };
+    max.onclick = () => {
+      const big = w.classList.toggle("big");
+      max.ariaLabel = big ? "Restore size" : "Maximize";
+      max.title = max.ariaLabel;
+      if (!big) fit(w, w.offsetLeft, w.offsetTop);
+    };
+    for (const b of [close, min, max]) b.title = b.ariaLabel;
     bar.ondblclick = (e) => {
       if (!e.target.closest("button")) max.click();
     };
@@ -183,7 +215,10 @@ export function init(api) {
       let top = [...wins.values()]
         .filter((w) => !w.hidden)
         .sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
-      if (top) top.querySelector("button").click();
+      if (top)
+        top
+          .querySelectorAll(".bar button")
+          [top.classList.contains("big") ? 2 : 0].click();
       else api.leave();
     }
   });

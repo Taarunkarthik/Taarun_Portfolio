@@ -699,3 +699,158 @@
     max-width: none;
   }
 }
+#desktop .win {
+  max-height: calc(100% - 34px - var(--dock-space, 90px));
+  min-height: min(170px, calc(100% - 34px - var(--dock-space, 90px)));
+}
+#desktop .win.big {
+  inset: 34px 0 var(--dock-space, 90px) !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none;
+  min-height: 0;
+  resize: none;
+  border-radius: 0;
+  border: none;
+}
+#desktop .win .pane {
+  min-height: 0;
+}
+#desktop #dock .minimized:after {
+  background: transparent;
+  border: 1px solid white;
+  width: 6px;
+  height: 6px;
+}
+#desktop .bar:hover button:before {
+  display: block;
+  font: 600 11px/13px Arial;
+  color: #0009;
+  content: "×";
+}
+#desktop .bar:hover button:nth-child(2):before {
+  content: "−";
+}
+#desktop .bar:hover button:nth-child(3):before {
+  content: "+";
+}
+#desktop .big .bar:hover button:nth-child(3):before {
+  content: "↙";
+}
+#desktop
+  .big:is(
+    .aboutWindow,
+    .projectsWindow,
+    .contactWindow,
+    .guestbookWindow,
+    .calendarWindow,
+    .musicWindow
+  )
+  .pane {
+  padding-inline: max(5%, calc((100% - 900px) / 2));
+}
+.profileActions,
+.profileLinks,
+.compose footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 15px 0;
+}
+.profileLinks {
+  border-top: 1px solid #18233120;
+  padding-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.profileLinks a {
+  color: #23527b;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.profileLinks a[href^="tel"] {
+  white-space: nowrap;
+}
+.profileActions .action,
+.aboutWindow .pane .profileActions button,
+.aboutWindow .pane .profileActions .action {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  font:
+    600 14px/1 "Segoe UI",
+    sans-serif;
+  padding: 0 14px;
+}
+.contactWindow .pane {
+  padding: 14px;
+}
+.contactWindow .compose {
+  padding: 14px 18px;
+}
+.compose label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #ddd;
+  color: #657184;
+  font-size: 13px;
+}
+.contactWindow .compose input,
+.contactWindow .compose textarea {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 8px 0;
+  flex: 1;
+  color: #141e2e;
+}
+.contactWindow .compose input[readonly] {
+  color: #165da3;
+}
+.contactWindow .compose textarea {
+  height: clamp(105px, 19vh, 280px);
+  resize: vertical;
+}
+.compose footer {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.compose h2 {
+  margin: 0 0 8px;
+}
+.compose button:disabled {
+  opacity: 0.6;
+}
+#lights:before,
+#lights:after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+#lights:before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 24% 18% at 50% 26%, #0b0805d9, transparent),
+    radial-gradient(ellipse 30% 13% at 50% 71%, #0e0a0870, transparent);
+}
+#lights:after {
+  left: 36%;
+  top: 24.5%;
+  width: 28%;
+  height: 2.9%;
+  background: linear-gradient(#322820, #0c0a09 40%, #221c17);
+  border-radius: 0.4cqw;
+  box-shadow: 0 0.2cqw 0.8cqw #100a07;
+}
+.barOff #lights:before,
+.barOff #lights:after {
+  opacity: 1;
+}
+.barOff.entering #lights:before,
+.barOff.entering #lights:after {
+  opacity: 0;
+}
