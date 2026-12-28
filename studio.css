@@ -1480,3 +1480,8 @@
 .bookLift{position:absolute;inset:0;background-image:url(studio.webp);pointer-events:none;animation:liftDeskBook .26s ease-out forwards;border-radius:2px;filter:drop-shadow(2px 4px 3px #0006)}
 @keyframes liftDeskBook{to{transform:translateY(-10%)}}
 @media(prefers-reduced-motion:reduce){.bookLift{animation:none}}
+.deskBook .bookLift{animation:none;opacity:0;filter:none;transition:transform .18s ease-out,opacity .12s}
+.deskBook:is(:hover,:focus-visible,.bookPicked){z-index:4}
+.deskBook:is(:hover,:focus-visible,.bookPicked) .bookLift{opacity:1;transform:translateY(-8%);filter:drop-shadow(1px 3px 2px #0005)}
+.deskBook.hot:is(:hover,:focus-visible)::after{bottom:calc(108% + 5px);left:max(0px,4%);transform:none;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.deskBook .bookLift{transition:none}}

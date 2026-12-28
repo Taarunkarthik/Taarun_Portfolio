@@ -105,17 +105,21 @@ const bookSpines = [
   [119, 511, 21, 176], [140, 525, 28, 163], [168, 525, 38, 165]
 ];
 let bookTimer;
-function liftBook(index, button) {
-  clearTimeout(bookTimer);
-  stage.querySelector(".bookLift")?.remove();
+function decorateBook(index, button) {
+  button.classList.add("deskBook");
   const [x,y,width,height]=bookSpines[index];
   const art=document.createElement("span");
   art.className="bookLift";
   art.style.backgroundSize=`${1672/width*100}% ${941/height*100}%`;
   art.style.backgroundPosition=`${100*x/(1672-width)}% ${100*y/(941-height)}%`;
   button.append(art);
+}
+function liftBook(index, button) {
+  clearTimeout(bookTimer);
+  stage.querySelector(".bookPicked")?.classList.remove("bookPicked");
+  button.classList.add("bookPicked");
   bookTimer=setTimeout(()=>{
-    art.remove();
+    button.classList.remove("bookPicked");
     show("");
     projectPage($("article"),{projectIndex:index});
     $("article").scrollTop=0;
@@ -485,6 +489,8 @@ for (let [name, x, y, w, h, action] of spots) {
     "%;height:" +
     h / 9.41 +
     "%";
+  const bookIndex=bookSpines.findIndex(([left,top])=>left===x&&top===y);
+  if(bookIndex>=0) decorateBook(bookIndex,b);
   stage.append(b);
   if(name==="Clock"){
     const face=document.createElement("span");face.className="clockFace";b.append(face);
