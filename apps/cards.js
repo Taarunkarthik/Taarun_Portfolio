@@ -1,4 +1,4 @@
-export function cards(game, free) {
+export function cards(game, free, undo, counter) {
   const deck = Array.from({ length: 52 }, (_, i) => ({
     s: i % 4,
     r: Math.floor(i / 4) + 1,
@@ -18,12 +18,11 @@ export function cards(game, free) {
         piles[8 + i].push({ ...deck.pop(), down: j < i });
     piles[0] = deck;
   }
-  game.innerHTML =
-    '<p></p><button>Undo</button><section class="cards"></section>';
+  game.innerHTML = '<p></p><section class="cards"></section>';
   const board = game.lastChild,
     status = game.firstChild;
   board.style.setProperty("--cols", n);
-  game.querySelector("button").onclick = () => {
+  undo.onclick = () => {
     if (history.length) piles = history.pop();
     pick = null;
     draw();
@@ -89,12 +88,12 @@ export function cards(game, free) {
     draw();
   }
   function draw() {
+    counter.textContent = history.length + " moves";
+    undo.disabled = !history.length;
     status.textContent = piles.slice(4, 8).every((a) => a.length === 13)
       ? "You won!"
-      : (free
-          ? "Use the four free cells. "
-          : "Draw from the left. Kings fill empty columns. ") +
-        "Stack alternating colours down. Build suits from ace up. Select a card, then its destination.";
+      : (free ? "Use the four spare cells." : "Draw from the left.") +
+        " Stack alternating colours down. Build each suit from ace up.";
     board.replaceChildren();
     piles.forEach((a, i) => {
       if (!free && (i === 2 || i === 3)) {
@@ -120,6 +119,11 @@ export function cards(game, free) {
                 : "+";
         b.className = !c ? "slot" : back ? "back" : c.s % 2 ? "red" : "black";
         b.ariaLabel = b.textContent || "Face down";
+        if (c && !back) {
+          b.dataset.suit = "♠♥♣♦"[c.s];
+          b.dataset.rank = b.textContent;
+        }
+        if (back && i === 0) b.ariaLabel = "Draw card";
         if (pick?.i === i && j >= pick.j) b.classList.add("selected");
         b.onclick = () => click(i, j);
         col.append(b);

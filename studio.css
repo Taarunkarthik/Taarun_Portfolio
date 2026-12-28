@@ -564,92 +564,11 @@
   padding: 7px;
   border-radius: 10px;
 }
-.arcadeWindow .pane {
-  background: #ece9d8;
-  font:
-    13px Tahoma,
-    sans-serif;
-  padding: 12px;
-}
-.arcadeWindow .pane button {
-  background: linear-gradient(white, #deddd2);
-  color: #111;
-  border: 1px solid #707070;
-  border-radius: 3px;
-  padding: 5px 10px;
-}
-.arcadeWindow .pane button:focus {
-  outline: 2px solid #3079ed;
-}
-.arcadeWindow p {
-  margin: 8px 0;
-}
-.cards {
-  background: #146243;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  padding: 2%;
-  gap: 9px 1%;
-  border: 3px inset #b1b6ac;
-  align-items: start;
-}
-.arcadeWindow .cards button {
-  background: #fff;
-  width: 100%;
-  display: flex;
-  align-items: start;
-  aspect-ratio: 0.74;
-  font: bold clamp(10px, 3cqw, 19px) Georgia;
-  padding: 3px;
-  margin: 0;
-  position: relative;
-  border: 1px solid #2229;
-}
-.cards button + button {
-  margin-top: calc(-135% + clamp(17px, 4cqw, 26px)) !important;
-}
-.arcadeWindow .cards .red {
-  color: #c21a30;
-}
-.arcadeWindow .cards .back {
-  background: repeating-linear-gradient(45deg, #365daa 0 3px, #234783 3px 6px);
-  border: 3px solid white;
-}
-.arcadeWindow .cards .slot {
-  color: #ffffff8a;
-  background: transparent;
-  border: 1px solid #ffffff66;
-}
-.arcadeWindow .cards .selected {
-  background: #ffe18f;
-}
 .musicWindow time {
   margin: 0;
 }
 .win.arcadeWindow {
   height: min(680px, calc(100% - 110px));
-}
-.arcadeWindow .cards {
-  max-width: min(100%, max(350px, 72vh));
-  margin: auto;
-  padding: 1%;
-  gap: 5px 1%;
-}
-.arcadeWindow .cards button {
-  font-size: clamp(11px, 2.6cqw, 16px);
-}
-.arcadeWindow .cards .back + button {
-  margin-top: calc(-135% + 10px) !important;
-}
-.arcadeWindow .pane > div > p {
-  font-size: 12px;
-  display: inline;
-}
-.arcadeWindow .pane > div {
-  margin-top: 8px;
-}
-.arcadeWindow .pane > div > button {
-  margin-bottom: 6px;
 }
 #desktop #icons {
   --size: min(
@@ -1013,4 +932,304 @@
 }
 .board img {
   object-position: 50% 39%;
+}
+.arcadeWindow .pane {
+  container-type: size;
+  --light: #23745e;
+  --dark: #052f30;
+  --accent: #ffd996;
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    var(--light),
+    var(--dark) 95%
+  );
+  color: #fffaf0;
+  padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff50 transparent;
+}
+.arcadeWindow [data-game="4"] {
+  --light: #276481;
+  --dark: #0b233c;
+}
+.arcadeWindow [data-game="0"] {
+  --light: #164846;
+  --dark: #071820;
+  --accent: #b8f994;
+}
+.arcadeWindow [data-game="1"] {
+  --light: #345575;
+  --dark: #101d34;
+  --accent: #ffc385;
+}
+.arcadeWindow [data-game="2"] {
+  --light: #66416f;
+  --dark: #241737;
+  --accent: #ffcfdd;
+}
+.arcadeWindow .pane button {
+  margin: 0;
+  background: #ffffff10;
+  border: 1px solid #ffffff24;
+  color: inherit;
+  font: 600 clamp(12px, 1.5cqh, 16px) system-ui;
+  padding: 8px 14px;
+  border-radius: 10px;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.arcadeWindow .pane button:hover {
+  background: #ffffff25;
+  filter: none;
+}
+.arcadeWindow .pane button:focus-visible {
+  outline: 3px solid var(--accent);
+}
+.arcadeWindow .pane nav {
+  display: flex;
+  justify-content: center;
+  background: #06141e54;
+  padding: clamp(8px, 1.6cqh, 18px);
+  border-bottom: 1px solid #fff2;
+  gap: 4px;
+}
+.arcadeWindow nav button {
+  border: none !important;
+  background: transparent !important;
+  color: #ffffffbd !important;
+  padding: 8px clamp(6px, 2cqw, 28px) !important;
+}
+.arcadeWindow nav button[aria-pressed="true"],
+.arcadeWindow .pane .restart {
+  background: var(--accent) !important;
+  color: #182329 !important;
+}
+.arcadeWindow nav button:hover {
+  color: white !important;
+}
+.arcadeWindow .gameHead,
+.arcadeWindow .playfield {
+  width: min(94%, 143cqh, 1340px);
+  margin: auto;
+}
+.arcadeWindow .gameHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(10px, 2.6cqh, 32px) 0;
+}
+.arcadeWindow .gameHead h2 {
+  margin: 0 auto 0 0;
+  font: normal clamp(26px, 5cqh, 54px)/1 Georgia;
+  letter-spacing: -0.04em;
+}
+.gameHead span {
+  color: #fff9e5;
+  font-size: clamp(12px, 1.8cqh, 17px);
+  font-variant-numeric: tabular-nums;
+  margin-right: 1cqw;
+}
+.gameHead button:disabled {
+  opacity: 0.45;
+}
+.playfield {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2cqh;
+  text-align: center;
+}
+.arcadeWindow .playfield p {
+  order: 2;
+  color: #fffc;
+  font: clamp(12px, 1.75cqh, 17px)/1.5 system-ui;
+  margin: 0;
+  padding-bottom: 12px;
+}
+.arcadeWindow .cards {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 3cqh 1.65%;
+  align-items: start;
+}
+.arcadeWindow .cards > div {
+  container-type: inline-size;
+}
+.arcadeWindow .cards button {
+  display: flex;
+  position: relative;
+  width: 100%;
+  padding: 5%;
+  aspect-ratio: 0.735;
+  background: linear-gradient(130deg, #fff, #faf5e9);
+  color: #152334;
+  font: bold 19cqw/1 Georgia;
+  border-radius: 8cqw;
+  border: none;
+  box-shadow:
+    0 3cqw 5cqw #00151f47,
+    0 0 1px #0006;
+}
+.arcadeWindow .cards button + button {
+  margin-top: calc(-136% + 32%);
+}
+.arcadeWindow .cards .back + button {
+  margin-top: -121%;
+}
+.arcadeWindow .cards button.red {
+  color: #cd354a;
+}
+.arcadeWindow .cards button:before {
+  content: attr(data-suit);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 54cqw Georgia;
+}
+.arcadeWindow .cards button:after {
+  content: attr(data-rank);
+  position: absolute;
+  bottom: 5%;
+  right: 5%;
+  transform: rotate(180deg);
+}
+.arcadeWindow .cards .slot {
+  background: #021c2930;
+  border: 1.6cqw dashed #ffffff48;
+  box-shadow: inset 0 2px 10px #0001;
+  justify-content: center;
+  align-items: center;
+  font: 42cqw Georgia;
+  color: #ffffff60;
+}
+.arcadeWindow .cards .back {
+  border: 4cqw solid #fff7e5;
+  background:
+    repeating-linear-gradient(45deg, #ffdf8a36 0 1px, transparent 1px 8cqw),
+    repeating-linear-gradient(-45deg, #ffdf8a36 0 1px, #183652 1px 8cqw);
+  box-shadow:
+    inset 0 0 0 2cqw #183652,
+    inset 0 0 0 3cqw #edca87,
+    0 2px 6px #0004;
+}
+.arcadeWindow .cards .back:before {
+  content: "✦";
+  background: #173349;
+  border: 1px solid #f4d69f;
+  color: #f4d69f;
+  inset: 30% 22%;
+  border-radius: 50%;
+  font-size: 36cqw;
+}
+.arcadeWindow .cards button.selected {
+  background: #ffeda8;
+  outline: 2px solid gold;
+}
+.arcadeWindow .cards button:hover {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 4px 12px #0003;
+}
+.playfield section:not(.cards) {
+  display: grid;
+  width: min(96%, 63cqh);
+  gap: 1cqh;
+  background: #0003;
+  padding: 1.5cqh;
+  border-radius: 2.5cqh;
+  box-shadow: 0 12px 40px #0002;
+}
+.playfield canvas {
+  width: 100% !important;
+  border-radius: 1.5cqh;
+}
+.arcadeWindow [data-game="0"] section {
+  width: min(96%, 54cqh);
+}
+.arcadeWindow [data-game="0"] section button {
+  margin: 2px;
+  padding: 5px 9%;
+  font-size: 17px;
+}
+.arcadeWindow .playfield section:not(.cards) button[aria-label] {
+  background: linear-gradient(145deg, #ffffff36, #ffffff0a);
+  margin: 0 !important;
+  border-radius: 1.3cqh !important;
+  font-size: min(6cqw, 4cqh);
+  box-shadow: 0 3px 0 #0003;
+}
+.arcadeWindow .playfield section button[aria-label]:hover {
+  outline: 2px solid var(--accent);
+}
+.arcadeWindow [data-game="2"] button[aria-label]:empty:before {
+  content: "✧";
+  color: #f5c0ff;
+}
+.arcadeWindow .playfield section button.matched,
+.arcadeWindow .playfield section button.clear {
+  background: #0004 !important;
+  color: var(--accent);
+  box-shadow: none !important;
+}
+@container (max-width:530px) {
+  .arcadeWindow .pane nav {
+    gap: 0;
+    padding: 7px 1px;
+  }
+  .arcadeWindow nav button {
+    font-size: 11px !important;
+    padding: 8px 1.6cqw !important;
+  }
+  .arcadeWindow .gameHead {
+    gap: 5px;
+    padding: 20px 0;
+  }
+  .arcadeWindow .gameHead button {
+    padding: 7px;
+    font-size: 11px;
+  }
+  .arcadeWindow .gameHead h2 {
+    font-size: 23px;
+  }
+  .arcadeWindow .cards button {
+    font-size: 23cqw;
+  }
+  .arcadeWindow .cards button + button {
+    margin-top: -94%;
+  }
+  .arcadeWindow .cards .back + button {
+    margin-top: -111%;
+  }
+}
+.arcadeWindow .pane nav button[aria-pressed="true"] {
+  color: #17272c !important;
+}
+.arcadeWindow .cards {
+  width: min(100%, 130cqh);
+}
+.arcadeWindow [data-game="4"] .cards {
+  width: min(100%, 123cqh);
+}
+.arcadeWindow .cards .back + button {
+  margin-top: -124%;
+}
+@container (max-height:560px) {
+  .arcadeWindow .cards {
+    width: min(100%, 115cqh);
+  }
+  .arcadeWindow [data-game="4"] .cards {
+    width: min(100%, 108cqh);
+  }
+  .arcadeWindow [data-game="0"] section {
+    width: min(94%, 46cqh);
+  }
+  .arcadeWindow .gameHead {
+    padding: 7px 0;
+  }
+  .arcadeWindow .playfield p {
+    padding-bottom: 3px;
+  }
 }
