@@ -80,14 +80,18 @@ function shutter() {
   cameraClick.currentTime = 0;
   cameraClick.play().catch(() => say("Camera audio unavailable"));
 }
-function board() {
-  modal.classList.remove("photoViewer","scenery");
+function wallTransform(board) {
+  const wall = $('.hot[aria-label="Pinboard"]').getBoundingClientRect();
+  const rect = board.getBoundingClientRect();
+  return `translate(${wall.left-rect.left}px,${wall.top-rect.top}px) scale(${wall.width/rect.width},${wall.height/rect.height})`;
+}
+function board(animate = true) {
+  modal.classList.add("boardViewer");
+  modal.classList.remove("photoViewer","scenery","pinPrint");
   show('<section class="cork" aria-label="Pinboard">'+pins.map(({file,label})=>`<button aria-label="${label}"><img src="${file}" alt=""></button>`).join("")+'</section><button id="sign">Sign guestbook →</button>');
   const boardView=$(".cork");
-  const origin=$('[aria-label="Pinboard"].hot').getBoundingClientRect();
-  const target=boardView.getBoundingClientRect();
-  if(!reduce.matches)boardView.animate([
-    {transform:`translate(${origin.x+origin.width/2-target.x-target.width/2}px,${origin.y+origin.height/2-target.y-target.height/2}px) scale(${origin.width/target.width})`,opacity:.35},
+  if(animate && !reduce.matches)boardView.animate([
+    {transform:wallTransform(boardView),opacity:.35},
     {transform:"none",opacity:1}
   ],{duration:420,easing:"cubic-bezier(.2,.75,.2,1)"});
   $("article").querySelectorAll(".cork button").forEach((button,index)=>button.onclick=()=>{
@@ -98,7 +102,8 @@ function board() {
       "A golden retriever leans toward the camera. Warm light picks out the soft fur around its ears.",
       "Headlights stretch across the wet pavement. In the gap between the buildings, the sky still holds a little of the evening sun."
     ][index];
-    modal.classList.add("scenery");
+    modal.classList.remove("boardViewer");
+    modal.classList.add("scenery","pinPrint");
     modal.style.setProperty("--print",`url("${file}")`);
     show(`<figure><img src="${file}" alt="${label}"><figcaption><h2>${label}</h2><p>${caption}</p><button class="backToBoard">‹ Back to pinboard</button></figcaption></figure>`);
     $(".backToBoard").onclick=()=>{board();$(".cork").children[index].focus({preventScroll:true})};
@@ -203,13 +208,25 @@ function printView(moon) {
     `<figure><img src="${file}.webp" alt="${caption}"><figcaption><h2>${title}</h2><p>${caption}</p></figcaption></figure>`,
   );
 }
-modal.addEventListener("close", () => modal.classList.remove("scenery","photoViewer","studentViewer"));
+modal.addEventListener("close", () => modal.classList.remove("scenery","photoViewer","studentViewer","boardViewer","pinPrint","returningBoard"));
 function show(h) {
   $("article").classList.remove("workApp");
   $("article").innerHTML = h;
   modal.showModal();
 }
 function dismissViewer() {
+  if (!reduce.matches && modal.matches(".boardViewer,.pinPrint")) {
+    if (modal.classList.contains("returningBoard")) return;
+    if (modal.classList.contains("pinPrint")) board(false);
+    const cork = $(".cork");
+    const current = getComputedStyle(cork).transform;
+    cork.getAnimations().forEach(animation => animation.cancel());
+    modal.classList.add("returningBoard");
+    const flight = cork.animate([{transform:current},{transform:wallTransform(cork)}],
+      {duration:420,easing:"cubic-bezier(.48,.04,.8,.55)",fill:"forwards"});
+    flight.onfinish = () => modal.close();
+    return;
+  }
   const card = modal.querySelector(".studentCard");
   if (!card || reduce.matches) return modal.close();
   if (card.dataset.closing) return;
@@ -222,7 +239,7 @@ function dismissViewer() {
 }
 $("#dismiss").onclick = dismissViewer;
 modal.addEventListener("cancel", event => {
-  if (modal.classList.contains("studentViewer")) {
+  if (modal.matches(".studentViewer,.boardViewer,.pinPrint")) {
     event.preventDefault();
     dismissViewer();
   }

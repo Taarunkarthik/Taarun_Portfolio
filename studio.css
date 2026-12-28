@@ -1520,3 +1520,10 @@
 .deskBook[data-spine] .spineTitle{inset:12% 0 6%;font-size:clamp(8px,.62cqw,13px);letter-spacing:0;line-height:1}
 .deskBook[data-spine="1"] .spineTitle{inset:4% 0 32%}
 .scenery .backToBoard{margin:14px 0 0;padding:7px 12px;color:#fff;background:#12141791;border:1px solid #fff4;border-radius:20px;font:500 13px system-ui}
+#modal.boardViewer {inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:transparent;overflow:hidden}
+.boardViewer article{height:100%;display:grid;align-content:center;justify-items:center;gap:12px;overflow:visible;padding:48px 5vw}
+.boardViewer .cork{width:min(70vw,62vh);transform-origin:top left;margin:0}
+.boardViewer #dismiss{position:absolute;top:12px;right:12px}
+.boardViewer.returningBoard article{pointer-events:none}
+.boardViewer.returningBoard :is(#dismiss,#sign){visibility:hidden}
+.boardViewer.returningBoard::backdrop{transition:background .4s,backdrop-filter .4s;background:transparent;backdrop-filter:blur(0)}
