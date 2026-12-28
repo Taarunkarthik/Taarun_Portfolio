@@ -129,9 +129,16 @@ function liftBook(index, button) {
     $("article").scrollTop=0;
   },reduce.matches?0:260);
 }
-function studentCard(){
+function studentCard(button){
+  const origin = button.querySelector(".badgeFace").getBoundingClientRect();
   modal.classList.add("studentViewer");
   show('<figure class="studentCard"><img src="taarun-portrait.webp" alt="Taarun Karthik"><figcaption><small>Student ID · Bengaluru</small><h2>Taarun Karthik</h2><p>I’m a Computer Science and Engineering student at Amrita Bengaluru. I build developer tools like BlastRadius and helped create Exit Code 0, a debugging contest for our IEEE Computer Society chapter.</p></figcaption></figure>');
+  const card = modal.querySelector('.studentCard');
+  const target = card.getBoundingClientRect();
+  if (!reduce.matches) card.animate([
+    {transform:`translate(${origin.left-target.left}px, ${origin.top-target.top}px) scale(${origin.width/target.width}, ${origin.height/target.height}) skewX(-18deg)`},
+    {transform:'none'}
+  ], {duration:480,easing:'cubic-bezier(.18,.75,.22,1)'});
 }
 function roomTime(){
  const now=new Date();
@@ -499,7 +506,10 @@ for (let [name, x, y, w, h, action] of spots) {
     "%";
   const bookIndex=bookSpines.findIndex(([left,top])=>left===x&&top===y);
   if(bookIndex>=0) decorateBook(bookIndex,b);
-  if(name==="Student ID") b.classList.add("idOnDesk");
+  if(name==="Student ID"){
+    b.classList.add("idOnDesk");
+    b.innerHTML='<span class="badgeFace" aria-hidden="true"><img src="taarun-portrait.webp" alt=""><b>Taarun<br>Karthik</b></span>';
+  }
   stage.append(b);
   if(name==="Clock"){
     const face=document.createElement("span");face.className="clockFace";b.append(face);

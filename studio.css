@@ -1497,3 +1497,16 @@
 .studentCard h2{margin:12px 0;font:clamp(30px,4.4vw,62px)/1.05 Georgia}
 .studentCard p{color:#e0e3df;line-height:1.65}
 @media(max-width:600px){.studentCard{grid-template-columns:1fr;gap:16px}.studentCard img{height:42dvh}.studentViewer article{padding:50px 8vw 24px}}
+.idOnDesk:before{display:none}
+.badgeFace{position:absolute;left:31%;top:63%;width:54%;height:32%;transform-origin:top left;transform:skewX(-23deg);display:flex;align-items:center;gap:5%;padding:3%;background:#dccbad;border-top:2px solid #354c47;overflow:hidden;pointer-events:none}
+.badgeFace img{width:44%;height:100%;object-fit:cover;object-position:center 37%}
+.badgeFace b{color:#253732;text-align:left;font:bold .38cqw/1.15 system-ui}
+#modal.studentViewer{background:transparent}
+#modal.studentViewer::backdrop{background:#100e0bc9;backdrop-filter:blur(5px)}
+.studentViewer article{padding:55px 5vw 28px}
+.studentCard{position:relative;transform-origin:top left;width:min(620px,100%);grid-template-columns:32% minmax(0,1fr);gap:5%;padding:clamp(20px,4vw,42px);border:5px solid #b9ad98;border-top:14px solid #25443d;border-radius:20px;background:linear-gradient(115deg,#fff8e9,#e7dcc5);color:#233c35;box-shadow:0 18px 75px #0007;text-align:left}
+.studentCard img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 36%;border-radius:5px}
+.studentCard small{color:#52685c;font:600 12px system-ui}
+.studentCard h2{font:clamp(25px,4.5vw,42px)/1 Georgia;margin:8px 0 12px}
+.studentCard p{color:#314139;font-size:clamp(13px,1.5vw,16px);line-height:1.5;margin:0}
+@media(max-width:470px){.studentCard{grid-template-columns:30% minmax(0,1fr);gap:12px;padding:18px}.studentCard figcaption{display:contents}.studentCard img{grid-row:1/3}.studentCard small{align-self:end}.studentCard h2{align-self:start;margin:0}.studentCard p{grid-column:1/-1}}
