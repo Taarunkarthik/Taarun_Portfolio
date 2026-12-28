@@ -112,7 +112,11 @@ function decorateBook(index, button) {
   art.className="bookLift";
   art.style.backgroundSize=`${1672/width*100}% ${941/height*100}%`;
   art.style.backgroundPosition=`${100*x/(1672-width)}% ${100*y/(941-height)}%`;
-  button.append(art);
+  const title=document.createElement("span");
+  title.className="spineTitle";
+  title.textContent=projects[index][0];
+  title.setAttribute("aria-hidden","true");
+  button.append(art,title);
 }
 function liftBook(index, button) {
   clearTimeout(bookTimer);
@@ -124,6 +128,10 @@ function liftBook(index, button) {
     projectPage($("article"),{projectIndex:index});
     $("article").scrollTop=0;
   },reduce.matches?0:260);
+}
+function studentCard(){
+  modal.classList.add("studentViewer");
+  show('<figure class="studentCard"><img src="taarun-portrait.webp" alt="Taarun Karthik"><figcaption><small>Student ID · Bengaluru</small><h2>Taarun Karthik</h2><p>I’m a Computer Science and Engineering student at Amrita Bengaluru. I build developer tools like BlastRadius and helped create Exit Code 0, a debugging contest for our IEEE Computer Society chapter.</p></figcaption></figure>');
 }
 function roomTime(){
  const now=new Date();
@@ -177,7 +185,7 @@ function printView(moon) {
     `<figure><img src="${file}.webp" alt="${caption}"><figcaption><h2>${title}</h2><p>${caption}</p></figcaption></figure>`,
   );
 }
-modal.addEventListener("close", () => modal.classList.remove("scenery","photoViewer"));
+modal.addEventListener("close", () => modal.classList.remove("scenery","photoViewer","studentViewer"));
 function show(h) {
   $("article").classList.remove("workApp");
   $("article").innerHTML = h;
@@ -450,7 +458,7 @@ const spots = [
     },
   ],
   ["Notebook", 80, 743, 259, 115, "notes"],
-  ["Student ID", 354, 744, 98, 116, "resume"],
+  ["Student ID", 354, 744, 98, 116, studentCard],
   ["Chai", 467, 684, 82, 110, "Tea break. Five minutes?"],
   ["Keyboard", 590, 742, 512, 106, "terminal"],
   ["Mouse", 1152, 760, 130, 84, "projects"],
@@ -491,6 +499,7 @@ for (let [name, x, y, w, h, action] of spots) {
     "%";
   const bookIndex=bookSpines.findIndex(([left,top])=>left===x&&top===y);
   if(bookIndex>=0) decorateBook(bookIndex,b);
+  if(name==="Student ID") b.classList.add("idOnDesk");
   stage.append(b);
   if(name==="Clock"){
     const face=document.createElement("span");face.className="clockFace";b.append(face);

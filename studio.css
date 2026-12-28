@@ -1485,3 +1485,15 @@
 .deskBook:is(:hover,:focus-visible,.bookPicked) .bookLift{opacity:1;transform:translateY(-8%);filter:drop-shadow(1px 3px 2px #0005)}
 .deskBook.hot:is(:hover,:focus-visible)::after{bottom:calc(108% + 5px);left:max(0px,4%);transform:none;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.deskBook .bookLift{transition:none}}
+.spineTitle{position:absolute;inset:8% 3%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;white-space:nowrap;color:#fff0c9;background:#42291ae8;box-shadow:inset 0 0 0 1px #d6ae7555;border-radius:2px;font:650 clamp(10px,.93cqw,18px)/1 "Segoe UI",sans-serif;letter-spacing:.02em;pointer-events:none;transition:transform .18s}
+.deskBook:is(:hover,:focus-visible,.bookPicked) .spineTitle{transform:translateY(-9.5%)}
+.idOnDesk:before{content:"";position:absolute;left:11%;top:62%;width:57%;height:30%;background:url(taarun-portrait.webp) 50% 41%/cover;transform:skewX(-21deg);filter:brightness(.83)}
+#modal.studentViewer{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#131b1c;color:#fcf6eb;border:0;border-radius:0}
+.studentViewer article{min-height:100%;display:grid;place-items:center;padding:56px 6vw}
+.studentViewer #dismiss{position:absolute;right:12px;top:10px;color:white;background:#fff2}
+.studentCard{width:min(800px,100%);margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,70px);align-items:center}
+.studentCard img{width:100%;height:min(72vh,590px);object-fit:contain}
+.studentCard small{color:#d3bda1}
+.studentCard h2{margin:12px 0;font:clamp(30px,4.4vw,62px)/1.05 Georgia}
+.studentCard p{color:#e0e3df;line-height:1.65}
+@media(max-width:600px){.studentCard{grid-template-columns:1fr;gap:16px}.studentCard img{height:42dvh}.studentViewer article{padding:50px 8vw 24px}}
