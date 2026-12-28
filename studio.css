@@ -1452,3 +1452,11 @@
 @keyframes bootLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes powerOff{0%{transform:scaleY(1);opacity:.26}65%{transform:scaleY(.004);opacity:.8}100%{transform:scale(0,.004);opacity:0}}
 @media(prefers-reduced-motion:reduce){#power,#power img,#power:before,#power:after{animation:none!important}#power.shutdown:before{display:none}}
+#power {
+  grid-template-columns: min(184px, 85vw);
+  justify-items: center;
+  align-items: center;
+  gap: 10px;
+}
+#power > span { margin: 0 0 4px; }
+#power > button { width: 100%; margin: 0; }
