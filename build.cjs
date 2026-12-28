@@ -14,7 +14,7 @@ require("esbuild").buildSync({
 
 // Only browser assets belong in the static output. Vercel handles api/ separately.
 for (const f of fs.readdirSync(".")) {
-  if (/^(index|admin)\.html$|^(data|desktop|main|shell|system|tracks)\.js$|\.(css|webp|svg|mp3)$|^resume\.pdf$/.test(f)) {
+  if (/^(index|admin)\.html$|^(data|desktop|main|shell|system|tracks)\.js$|\.(css|webp|svg|mp3)$|^resume\.pdf$|^favicon\.ico$|^tk-touch\.png$/.test(f)) {
     fs.copyFileSync(f, out + "/" + f);
   }
 }

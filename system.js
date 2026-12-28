@@ -97,7 +97,7 @@ export function system({ api, apps, wins, open, desk }) {
     cover.id = "power";
     cover.className = "boot "+(kind==="Sleep"?"sleep":kind==="Restarting…"?"restart":"shutdown");
     cover.innerHTML =
-      '<img src="/tk.svg" width="74" height="74" alt="TK">' +
+      '<img src="/tk-studio.svg" width="74" height="74" alt="TK">' +
       "<span>" +
       kind +
       "</span><button>Return to desktop</button><button>Back to room</button>";
