@@ -72,16 +72,21 @@ function funky(side) {
   effect.play().catch(() => say("Audio unavailable"));
 }
 function shutter() {
-  if (muted) {
-    music.pause();
-    mute(false);
+  ctx ??= new AudioContext();
+  ctx.resume();
+  const now=ctx.currentTime,volume=music.volume;
+  for(const [delay,duration] of [[0,.035],[.08,.065]]){
+    const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/data.length*7);
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    source.buffer=buffer;filter.type="highpass";filter.frequency.value=650;
+    gain.gain.value=volume*.9;
+    source.connect(filter).connect(gain).connect(ctx.destination);source.start(now+delay);
   }
-  effect?.pause();
-  effect=new Audio("shutter.mp3");
-  effect.volume=music.volume;
-  effect.play().catch(()=>say("Audio unavailable"));
 }
 function board() {
+  modal.classList.add("photoViewer");
   show("");
   gallery($("article"), { index: 0 });
   let sign = document.createElement("button");
@@ -91,7 +96,7 @@ function board() {
     modal.close();
     enter("guestbook");
   };
-  $("article").appendChild(sign);
+  $("article").querySelector(".gallery").appendChild(sign);
 }
 music.onvolumechange = () => {
   if (effect) effect.volume = music.volume;
@@ -134,7 +139,7 @@ function printView(moon) {
     `<figure><img src="${file}.webp" alt="${caption}"><figcaption><h2>${title}</h2><p>${caption}</p></figcaption></figure>`,
   );
 }
-modal.addEventListener("close", () => modal.classList.remove("scenery"));
+modal.addEventListener("close", () => modal.classList.remove("scenery","photoViewer"));
 function show(h) {
   $("article").innerHTML = h;
   modal.showModal();

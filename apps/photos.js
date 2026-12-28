@@ -29,11 +29,13 @@ export default function gallery(p, { index } = {}) {
     img.alt = labels[i];
     root.querySelector("strong").textContent =
       labels[i] + "  ·  " + (i + 1) + " / " + labels.length;
+    root.querySelectorAll("footer button").forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
   }
   let [prev, next] = root.querySelectorAll("button");
   prev.onclick = () => draw(i - 1);
   next.onclick = () => draw(i + 1);
   root.onkeydown = (e) => {
+    if(["ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();
     if (e.key === "ArrowLeft") prev.click();
     if (e.key === "ArrowRight") next.click();
   };
