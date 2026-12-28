@@ -359,7 +359,7 @@ const spots = [
   ["Mouse", 1152, 760, 130, 84, "projects"],
   ["Camera", 1306, 608, 150, 100, () => photos()],
   ["Toy car", 1455, 737, 120, 61, () => fx(true)],
-  ["Clock", 1507, 642, 152, 91, theme],
+  ["Clock", 1507, 642, 152, 91, "clock"],
   ["Monstera", 1375, 335, 235, 230, "Watered. See you next week!"],
   ["Window", 1472, 65, 197, 228, "Rain over Bengaluru"],
   ["Moon print", 1174, 0, 177, 178],
@@ -410,9 +410,11 @@ for (let [name, x, y, w, h, action] of spots) {
       show(
         "<h2>" +
           name +
-          '</h2><svg width="100%" viewBox="' +
-          [x, y, w, h].join(" ") +
-          '"><image href="/studio.webp" width="1672" height="941"/></svg>',
+          '</h2><img class="artprint" alt="' +
+          name +
+          '" src="' +
+          (name === "Moon print" ? "moon" : "summit") +
+          '.webp">',
       );
     else if (typeof action === "function") action();
     else if (action.includes(" ")) say(action);

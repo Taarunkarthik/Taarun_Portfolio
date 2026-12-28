@@ -6,6 +6,7 @@ const apps = {
     "M12 12V18M35 12V18M26 3L20 25H26L28 46M9 30Q24 42 39 30",
   ],
   photos: ["Photos", "#fff", ""],
+  clock: ["Clock", "#16171a", "M24 5a19 19 0 1 0 .1 0M24 12V24L34 30"],
   calendar: ["Calendar", "#fff", ""],
   settings: [
     "Settings",

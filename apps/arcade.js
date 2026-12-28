@@ -1,12 +1,14 @@
+import { cards } from "./cards.js";
 export default function arcade(p, api) {
   let stop = () => {};
   p.innerHTML =
-    "<button>Snake</button><button>Minefield</button><button>Pairs</button><div></div>";
+    "<button>Snake</button><button>Minefield</button><button>Pairs</button><button>Solitaire</button><button>Free Cells</button><div></div>";
   let game = p.lastChild;
   p.querySelectorAll("button").forEach(
     (b, i) =>
       (b.onclick = () => {
         stop();
+        if (i > 2) return cards(game, i === 4);
         game.innerHTML = "<p></p><section></section>";
         let info = game.firstChild,
           board = game.lastChild;
@@ -134,9 +136,21 @@ export default function arcade(p, api) {
           let mines = new Set(),
             seen = new Set(),
             over = false;
-          const cells = grid(6, reveal);
+          const cells = grid(6, reveal),
+            flags = new Set();
+          info.textContent += " Right-click to flag.";
+          cells.forEach(
+            (b, i) =>
+              (b.oncontextmenu = (e) => {
+                e.preventDefault();
+                if (over || seen.has(i)) return;
+                if (flags.has(i)) flags.delete(i);
+                else flags.add(i);
+                b.textContent = flags.has(i) ? "⚑" : "";
+              }),
+          );
           function reveal(k) {
-            if (over || seen.has(k)) return;
+            if (over || flags.has(k) || seen.has(k)) return;
             while (mines.size < 6) {
               let j = Math.floor(Math.random() * 36);
               if (j !== k) mines.add(j);
@@ -189,6 +203,6 @@ export default function arcade(p, api) {
         }
       }),
   );
-  p.children[2].click();
+  p.children[3].click();
   return () => stop();
 }

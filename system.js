@@ -1,3 +1,4 @@
+import { settings, arrange, island, walls, preferences } from "./shell.js";
 const $ = (s) => document.querySelector(s);
 const path = (d) =>
   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="' +
@@ -17,7 +18,7 @@ export function system({ api, apps, wins, open, desk }) {
     ["File", "Edit", "View", "Go", "Window", "Help"]
       .map((n) => '<button class="menutitle">' + n + "</button>")
       .join("") +
-    '<button id="back">Room</button><i class="notch"></i><button id="battery" aria-label="Battery"></button><button id="network" aria-label="Network">' +
+    '<button id="back">Room</button><button id="island" aria-label="Now playing"></button><button id="battery" aria-label="Battery"></button><button id="network" aria-label="Network">' +
     path("M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20h.1") +
     '</button><button id="spot" aria-label="Search">' +
     path("M17 10a7 7 0 1 0-14 0a7 7 0 1 0 14 0M15 15l6 6") +
@@ -26,6 +27,8 @@ export function system({ api, apps, wins, open, desk }) {
       "M5 3H19a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8M5 14H19a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8M6 7h1M17 18h1",
     ) +
     '</button><button id="date"></button>';
+  island(api, open);
+  preferences(desk);
   let battery,
     bright = +(localStorage.bright || 100),
     month = 0;
@@ -98,10 +101,10 @@ export function system({ api, apps, wins, open, desk }) {
       "<span>" +
       kind +
       "</span><button>Return to desktop</button><button>Back to room</button>";
-    const siblings = [...desk.children].filter(el => !el.inert);
-    siblings.forEach(el => el.inert = true);
+    const siblings = [...desk.children].filter((el) => !el.inert);
+    siblings.forEach((el) => (el.inert = true));
     const release = () => {
-      siblings.forEach(el => el.inert = false);
+      siblings.forEach((el) => (el.inert = false));
       cover.remove();
     };
     desk.append(cover);
@@ -278,10 +281,9 @@ export function system({ api, apps, wins, open, desk }) {
   }
   dim();
   function wallpaper(n) {
-    n ??= (Number(localStorage.wallpaper || 0) + 1) % 5;
+    n ??= (Number(localStorage.wallpaper || 0) + 1) % walls.length;
     localStorage.wallpaper = n;
-    desk.style.backgroundImage =
-      "url(" + (n ? "photo" + (n - 1) : "coast") + ".webp)";
+    desk.style.backgroundImage = walls[n]?.[1] || walls[0][1];
   }
   wallpaper(Number(localStorage.wallpaper || 0));
   function controls(p) {
@@ -358,12 +360,13 @@ export function system({ api, apps, wins, open, desk }) {
   function tick() {
     let now = new Date();
     $("#date").textContent =
-      now.toLocaleDateString("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-      }) +
-      "  " +
+      (innerWidth <= 690
+        ? ""
+        : now.toLocaleDateString("en-GB", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+          }) + "  ") +
       now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     let h = now.getHours(),
       m = now.getMinutes(),
@@ -405,17 +408,15 @@ export function system({ api, apps, wins, open, desk }) {
           65,
         );
       if (type === "Projects") b.lastChild.textContent = "Explore my work →";
-      b.onclick = launch(
-        { Clock: "calendar", Battery: "settings" }[type] || type.toLowerCase(),
-      );
+      b.onclick = launch({ Battery: "settings" }[type] || type.toLowerCase());
       b.oncontextmenu = (e) => {
         e.preventDefault();
         e.stopPropagation();
         menu(e, [
           [
-            "Move to first position",
+            "Reset widget positions",
             () => {
-              layout = [type, ...layout.filter(n => n !== type)];
+              localStorage.removeItem("positions");
               save();
             },
           ],
@@ -429,20 +430,9 @@ export function system({ api, apps, wins, open, desk }) {
           ["Edit Widgets…", edit],
         ]);
       };
-      b.draggable = true;
-      b.querySelectorAll("img").forEach(img => img.draggable = false);
-      b.ondragstart = e => e.dataTransfer.setData("text/plain", type);
-      b.ondragover = e => e.preventDefault();
-      b.ondrop = e => {
-        e.preventDefault();
-        const from = layout.indexOf(e.dataTransfer.getData("text/plain"));
-        const to = layout.indexOf(type);
-        if (from < 0 || from === to) return;
-        layout.splice(to, 0, ...layout.splice(from, 1));
-        save();
-      };
       widgets.append(b);
     }
+    arrange(widgets);
     tickHands();
     updateBattery();
   }
@@ -512,14 +502,30 @@ export function system({ api, apps, wins, open, desk }) {
       }
     },
     render(id, p) {
-      if (id === "settings") controls(p);
+      if (id === "settings")
+        settings(p, {
+          api,
+          desk,
+          wallpaper,
+          edit,
+          draw,
+          dim: (v) => {
+            bright = v;
+            dim();
+          },
+          full,
+          batteryText,
+        });
       else if (id === "calendar") calApp(p);
       else if (id === "finder") {
         p.innerHTML = "<h2>Applications</h2>";
-        for (let [name, fn] of list.slice(1)) {
+        for (let [key, [name]] of Object.entries(apps).slice(1)) {
           let b = document.createElement("button");
-          b.textContent = name;
-          b.onclick = fn;
+          b.append(
+            dock.querySelector("." + key).firstElementChild.cloneNode(true),
+            document.createTextNode(name),
+          );
+          b.onclick = launch(key);
           p.append(b);
         }
       } else return false;
@@ -548,6 +554,7 @@ export function system({ api, apps, wins, open, desk }) {
         "contact",
         "photos",
         "calendar",
+        "clock",
         "resume",
         "guestbook",
         "notes",

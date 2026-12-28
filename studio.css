@@ -1,0 +1,701 @@
+.artprint {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+#desktop #icons {
+  display: block;
+  inset: 40px 10px 88px;
+  overflow: visible;
+  z-index: 1;
+  pointer-events: none;
+  padding: 0;
+  --size: min(43vw, 21vh, 178px);
+}
+#desktop #icons .widget {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+#desktop #icons .Photos {
+  width: calc(var(--size) * 2 + 10px);
+}
+#desktop #icons .widget:active {
+  cursor: grabbing;
+}
+#desktop.hideWidgets #icons,
+#desktop.hideIsland #island {
+  visibility: hidden;
+}
+.mono .widget {
+  filter: grayscale(1);
+}
+#desktop.motion * {
+  animation: none !important;
+  transition: none !important;
+}
+#desktop #dock {
+  --s: min(5vw, 52px);
+  gap: min(0.65vw, 10px);
+}
+#desktop.compact #dock {
+  --s: min(4.3vw, 39px);
+}
+#desktop #island {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  transform: translateX(-50%);
+  background: #050506;
+  color: white;
+  border-radius: 22px;
+  height: 24px;
+  width: 98px;
+  transition: 0.28s;
+  overflow: hidden;
+  justify-content: space-between;
+  padding: 3px 10px;
+  box-shadow: 0 1px 4px #0003;
+}
+#island i {
+  width: 8px;
+  height: 8px;
+  background: #172037;
+  border-radius: 50%;
+  flex: none;
+}
+#island span {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+}
+#island b {
+  font-size: 10px;
+  color: #89ecc0;
+  padding: 4px;
+}
+#desktop #island:is(:hover, :focus-visible) {
+  width: 196px;
+  height: 43px;
+  z-index: 3;
+}
+#island:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+#island.playing i {
+  background: #ff647e;
+  box-shadow: 0 0 9px #ff597c;
+}
+@media (max-width: 1100px) {
+  #desktop .menutitle:nth-of-type(n + 6) {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  #desktop .menutitle,
+  #desktop #network {
+    display: none;
+  }
+  #desktop #date {
+    font-size: 11px;
+  }
+}
+@media (max-width: 690px) {
+  #desktop #island {
+    left: 38%;
+    width: 68px;
+  }
+  #desktop #battery {
+    font-size: 0;
+  }
+  #desktop #date {
+    max-width: 45px;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+}
+@media (max-width: 470px) {
+  #desktop #spot,
+  #desktop #battery {
+    display: none;
+  }
+  #desktop #island {
+    left: 41%;
+    width: 51px;
+  }
+  #desktop #dock {
+    --s: 8vw;
+    gap: 1.1vw;
+  }
+}
+.win {
+  container-type: inline-size;
+  background: #f6f6f8;
+  color: #222329;
+  box-shadow:
+    0 24px 70px #08112a55,
+    0 2px 6px #0002;
+  border: 1px solid #ffffff98;
+  border-radius: 16px;
+}
+.win .bar {
+  background: linear-gradient(#fcfcfd, #ebebee);
+  border-bottom: 1px solid #0001;
+  flex: none;
+}
+.win .pane {
+  font:
+    14px/1.52 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+.win :is(h1, h2, h3) {
+  font-family: inherit;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.win h2 {
+  font-size: 24px;
+}
+.win :is(input, textarea, select) {
+  font: inherit;
+  accent-color: #087ef6;
+}
+.win :is(input, textarea):focus {
+  outline: 3px solid #1488fa55;
+}
+:is(
+    .aboutWindow,
+    .contactWindow,
+    .guestbookWindow,
+    .trashWindow,
+    .resumeWindow,
+    .calendarWindow,
+    .settingsWindow
+  )
+  .pane
+  :is(button, .action) {
+  background: #087af0;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.win .pane button:hover {
+  filter: brightness(0.93);
+}
+.win.settingsWindow {
+  background: #ffffffbd;
+  backdrop-filter: blur(32px) saturate(150%);
+  width: min(770px, 96vw);
+  height: min(575px, 84vh);
+}
+.settingsWindow .bar {
+  background: #ffffff66;
+}
+.settingsWindow .pane {
+  display: grid;
+  grid-template-columns: 30% 70%;
+  padding: 0;
+  overflow: hidden;
+}
+.settingsWindow aside,
+.settingsWindow section {
+  padding: 15px;
+  overflow: auto;
+}
+.settingsWindow aside {
+  border-right: 1px solid #0002;
+  padding: 12px;
+}
+.settingsWindow aside input {
+  background: #0000000a;
+  border-color: #0001;
+  padding: 6px 10px;
+}
+.settingsWindow nav button {
+  margin: 1px 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  background: transparent !important;
+  color: #21232a !important;
+  padding: 6px !important;
+  font-size: 14px !important;
+}
+.settingsWindow nav button.chosen {
+  color: white !important;
+  background: #087af0 !important;
+}
+.settingsWindow nav i {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  color: white;
+  font: 700 16px sans-serif;
+}
+.settingsWindow section {
+  background: #f7f7f9ed;
+  padding: 19px;
+}
+.settingsWindow section h2 {
+  font-size: 20px;
+}
+.settingsWindow section div {
+  background: #ededf070;
+  border: 1px solid #0001;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.settingsWindow h3 {
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+.settingsWindow label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  gap: 10px;
+  border-top: 1px solid #0001;
+}
+.settingsWindow label input {
+  width: 55%;
+  margin: 0;
+  padding: 0;
+}
+.settingsWindow input[type="checkbox"] {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  flex: none;
+  border-radius: 20px;
+  background: #cacace;
+  cursor: pointer;
+  position: relative;
+  border: none;
+}
+.settingsWindow input:checked {
+  background: #0784ff;
+}
+.settingsWindow input[type="checkbox"]:after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0003;
+}
+.settingsWindow input:checked:after {
+  left: 16px;
+}
+.settingsWindow section button {
+  background: white !important;
+  color: #242428 !important;
+  box-shadow: 0 1px 3px #0002;
+}
+.walls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 8px;
+}
+.walls h3 {
+  grid-column: 1/-1;
+}
+.walls button:before {
+  content: "";
+  display: block;
+  aspect-ratio: 1.6;
+  background: var(--image) center/cover;
+  border-radius: 5px;
+  margin: 0 -6px 6px;
+}
+.walls button[aria-pressed="true"] {
+  outline: 3px solid #0084ff;
+}
+@container (max-width:500px) {
+  .settingsWindow .pane {
+    display: flex;
+    flex-direction: column;
+  }
+  .settingsWindow aside {
+    flex: none;
+    padding: 6px;
+  }
+  .settingsWindow nav {
+    display: flex;
+    overflow: auto;
+  }
+  .settingsWindow nav button {
+    white-space: nowrap;
+    width: auto;
+  }
+  .settingsWindow aside input {
+    margin: 0;
+  }
+  .settingsWindow section {
+    padding: 10px;
+  }
+}
+.musicWindow .pane {
+  background: linear-gradient(145deg, #432138, #1d1427 58%, #100f1a);
+  color: white;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 6%;
+}
+.musicWindow .album {
+  aspect-ratio: 1;
+  background: center/cover;
+  border-radius: 12px;
+  box-shadow: 0 18px 30px #0006;
+}
+.musicWindow small {
+  letter-spacing: 0.2em;
+  color: #ffa0b9;
+}
+.musicWindow h2 {
+  margin: 6px 0;
+  line-height: 1.1;
+  font-size: clamp(21px, 5cqw, 35px);
+}
+.musicWindow p,
+.musicWindow time {
+  color: #d9ccda;
+  font-size: 12px;
+}
+.musicWindow section div {
+  display: flex;
+  justify-content: space-between;
+}
+.musicWindow input {
+  padding: 0;
+  margin: 0;
+  accent-color: #ff5a87;
+}
+.musicWindow nav {
+  text-align: center;
+}
+.musicWindow .pane button {
+  background: transparent;
+  font-size: 14px;
+  padding: 8px;
+}
+.musicWindow nav button:nth-child(2) {
+  background: white;
+  color: #241327;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.musicWindow footer {
+  grid-column: 1/-1;
+  display: grid;
+}
+.musicWindow footer button {
+  text-align: left;
+  border-top: 1px solid #fff2;
+}
+.musicWindow footer .chosen {
+  background: #ffffff14;
+  color: #ffadc0;
+}
+@container (max-width:448px) {
+  .musicWindow .pane {
+    display: block;
+  }
+  .musicWindow .album {
+    width: 52%;
+    margin: 0 auto 18px;
+  }
+}
+.clockWindow .pane {
+  background: #101013;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.clockWindow .pane div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 9px;
+  margin-bottom: 22px;
+}
+.clockWindow section {
+  background: #242428;
+  padding: 13px;
+  border-radius: 14px;
+  color: #f7b34e;
+}
+.clockWindow b,
+.clockWindow output {
+  display: block;
+  font-size: 24px;
+  color: white;
+}
+.clockWindow button {
+  background: #984b00;
+}
+.finderWindow .pane {
+  background: white;
+  --s: 48px;
+}
+.finderWindow .pane button {
+  width: 90px;
+  color: #292934;
+  background: transparent;
+  font-size: 13px;
+}
+.finderWindow .pane button:hover {
+  background: #e0edff;
+}
+.finderWindow .pane button > * {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 7px;
+}
+.finderWindow .pane .calIcon {
+  display: flex;
+}
+.aboutWindow .pane {
+  background: linear-gradient(#e1edff, white 70%);
+}
+.aboutWindow h1 {
+  color: #134191;
+}
+.contactWindow .pane,
+.guestbookWindow .pane {
+  background: linear-gradient(135deg, #dceafa, #f8faff);
+}
+.guestbookWindow .pane {
+  background: linear-gradient(125deg, #ede5ff, #fff6ec);
+}
+:is(.contactWindow, .guestbookWindow) form,
+.guestbookWindow section:not(:empty) {
+  padding: 18px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 3px 12px #203c5e12;
+}
+.contactWindow form :is(input, textarea) {
+  border: 0;
+  border-top: 1px solid #ddd;
+  border-radius: 0;
+}
+.notesWindow .pane {
+  background: #fffdf6;
+  border-top: 5px solid #ffcc22;
+}
+.notesWindow textarea {
+  background: repeating-linear-gradient(
+    transparent 0 27px,
+    #e5dfce 27px 28px
+  ) !important;
+  border: 0;
+  line-height: 28px;
+  padding: 0;
+  margin-top: 16px;
+}
+.terminalWindow .pane {
+  background: radial-gradient(
+    ellipse at top right,
+    #29234a,
+    #0d1120 70%
+  ) !important;
+  color: #8bfdd1 !important;
+}
+.terminalWindow input {
+  color: inherit;
+  border-color: #fff3;
+}
+.trashWindow .pane {
+  text-align: center;
+  background: linear-gradient(#e6edf4, white);
+}
+.trashWindow h2:before {
+  content: "🗑";
+  display: block;
+  font-size: 64px;
+}
+.resumeWindow .pane {
+  background: #393940;
+  padding: 10px;
+}
+.calendarWindow .pane {
+  background: linear-gradient(#ffebe9, white 50%);
+}
+.calendarWindow .pane button {
+  background: #e94540;
+}
+.projectsWindow .pane {
+  background: linear-gradient(145deg, #e5ecfa, #fdfdff);
+}
+.photosWindow .pane {
+  background: #16161b;
+  color: white;
+}
+.photosWindow p {
+  color: #ddd;
+}
+.paintWindow .pane {
+  background: #d4dce6;
+}
+.paintWindow .tools {
+  background: #fff9;
+  padding: 7px;
+  border-radius: 10px;
+}
+.arcadeWindow .pane {
+  background: #ece9d8;
+  font:
+    13px Tahoma,
+    sans-serif;
+  padding: 12px;
+}
+.arcadeWindow .pane button {
+  background: linear-gradient(white, #deddd2);
+  color: #111;
+  border: 1px solid #707070;
+  border-radius: 3px;
+  padding: 5px 10px;
+}
+.arcadeWindow .pane button:focus {
+  outline: 2px solid #3079ed;
+}
+.arcadeWindow p {
+  margin: 8px 0;
+}
+.cards {
+  background: #146243;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  padding: 2%;
+  gap: 9px 1%;
+  border: 3px inset #b1b6ac;
+  align-items: start;
+}
+.arcadeWindow .cards button {
+  background: #fff;
+  width: 100%;
+  display: flex;
+  align-items: start;
+  aspect-ratio: 0.74;
+  font: bold clamp(10px, 3cqw, 19px) Georgia;
+  padding: 3px;
+  margin: 0;
+  position: relative;
+  border: 1px solid #2229;
+}
+.cards button + button {
+  margin-top: calc(-135% + clamp(17px, 4cqw, 26px)) !important;
+}
+.arcadeWindow .cards .red {
+  color: #c21a30;
+}
+.arcadeWindow .cards .back {
+  background: repeating-linear-gradient(45deg, #365daa 0 3px, #234783 3px 6px);
+  border: 3px solid white;
+}
+.arcadeWindow .cards .slot {
+  color: #ffffff8a;
+  background: transparent;
+  border: 1px solid #ffffff66;
+}
+.arcadeWindow .cards .selected {
+  background: #ffe18f;
+}
+.musicWindow time {
+  margin: 0;
+}
+.win.arcadeWindow {
+  height: min(680px, calc(100% - 110px));
+}
+.arcadeWindow .cards {
+  max-width: min(100%, max(350px, 72vh));
+  margin: auto;
+  padding: 1%;
+  gap: 5px 1%;
+}
+.arcadeWindow .cards button {
+  font-size: clamp(11px, 2.6cqw, 16px);
+}
+.arcadeWindow .cards .back + button {
+  margin-top: calc(-135% + 10px) !important;
+}
+.arcadeWindow .pane > div > p {
+  font-size: 12px;
+  display: inline;
+}
+.arcadeWindow .pane > div {
+  margin-top: 8px;
+}
+.arcadeWindow .pane > div > button {
+  margin-bottom: 6px;
+}
+#desktop #icons {
+  --size: min(
+    43vw,
+    21vh,
+    178px,
+    max(72px, calc((100vh - 158px) / var(--rows, 2)))
+  );
+}
+#desktop #icons .widget {
+  isolation: isolate;
+}
+@media (max-height: 480px) {
+  #desktop #icons {
+    bottom: 65px;
+  }
+  #desktop #dock {
+    --s: min(5vw, 33px);
+  }
+}
+@media (max-width: 470px) {
+  #desktop #dock {
+    --s: 7.8vw;
+  }
+  #desktop #dock .arcade {
+    display: block;
+  }
+}
+@media (min-width: 851px) and (max-width: 950px) {
+  #desktop #network {
+    display: none;
+  }
+}
+@media (max-width: 509px) {
+  #desktop #dock {
+    --s: 7.2vw;
+    gap: 0.9vw;
+    padding-inline: 8px;
+  }
+  #desktop #dock .arcade {
+    display: block;
+  }
+}
+@media (max-width: 690px) {
+  #desktop #date {
+    padding-inline: 2px;
+    max-width: none;
+  }
+}
