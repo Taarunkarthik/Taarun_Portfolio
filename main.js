@@ -1,3 +1,4 @@
+import gallery from "./apps/photos.js";
 import { intro, journey, links, projects, esc, ready, github } from "./data.js";
 const $ = (s) => document.querySelector(s),
   stage = $("#stage"),
@@ -17,7 +18,7 @@ let count = new Set(JSON.parse(localStorage.found || "[]")),
   os;
 const music = new Audio("track1.mp3");
 music.preload = "none";
-music.volume = 0.45;
+music.volume = Number(localStorage.studioVolume ?? 0.45);
 music.onended = () => play(music.src.endsWith("1.mp3") ? 0 : 1);
 function play(i) {
   music.src = "track" + i + ".mp3";
@@ -25,6 +26,7 @@ function play(i) {
   mute(false);
 }
 function mute(v) {
+  if (v) effect?.pause();
   muted = v;
   music.muted = v;
   $("#sound").textContent = v ? "Sound off" : "Sound on";
@@ -34,6 +36,51 @@ $("#sound").onclick = () => {
   beep();
 };
 let ctx;
+let effect;
+function fx(car = false, side = 0) {
+  if (muted) {
+    music.pause();
+    mute(false);
+  }
+  effect?.pause();
+  effect = new Audio(car ? "fx0.mp3" : "fx1.mp3");
+  ctx ??= new AudioContext();
+  ctx.resume();
+  const pan = ctx.createStereoPanner();
+  pan.pan.value = side * 0.75;
+  ctx.createMediaElementSource(effect).connect(pan).connect(ctx.destination);
+  effect.volume = music.volume;
+  effect.play().catch(() => say("Audio unavailable"));
+}
+function photos(i) {
+  show("");
+  gallery($("article"), { index: i });
+}
+function board() {
+  show(
+    '<h2>Pinboard</h2><div class="board">' +
+      [2, 0, 3, 1]
+        .map(
+          (i) =>
+            '<button aria-label="View photo"><img src="photo' +
+            i +
+            '.webp" alt=""></button>',
+        )
+        .join("") +
+      '</div><button id="sign">Sign guestbook →</button>',
+  );
+  document
+    .querySelectorAll(".board button")
+    .forEach((b, k) => (b.onclick = () => photos([2, 0, 3, 1][k])));
+  $("#sign").onclick = () => {
+    modal.close();
+    enter("guestbook");
+  };
+}
+music.onvolumechange = () => {
+  if (effect) effect.volume = music.volume;
+};
+
 function beep(f = 520) {
   if (muted) return;
   ctx ??= new AudioContext();
@@ -41,7 +88,7 @@ function beep(f = 520) {
     g = ctx.createGain();
   o.frequency.value = f;
   o.connect(g).connect(ctx.destination);
-  g.gain.value = 0.05;
+  g.gain.value = music.volume * 0.09;
   g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.19);
   o.start();
   o.stop(ctx.currentTime + 0.2);
@@ -130,7 +177,10 @@ room.ontouchmove = (e) => {
 room.onpointermove = (e) => {
   if (!busy && !reduce.matches && e.pointerType === "mouse") {
     engine?.drift(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
-    if (innerWidth / innerHeight < 1.5 && innerWidth > 700) {
+    if (
+      innerWidth / innerHeight < 1.75 &&
+      (e.clientX < 45 || e.clientX > innerWidth - 45)
+    ) {
       offset = Math.max(-1, Math.min(1, (e.clientX / innerWidth - 0.5) * 2.45));
       fit();
     }
@@ -194,16 +244,16 @@ async function enter(app, instant = false) {
             ) -
               1) *
               t ** 4;
-        let dx = (innerWidth / 2 - x - 831 * base) * t - 5*t*base*z,
-          dy = (innerHeight / 2 - y - 440 * base) * t - 30.5*t*base*z;
+        let dx = (innerWidth / 2 - x - 831 * base) * t - 5 * t * base * z,
+          dy = (innerHeight / 2 - y - 440 * base) * t - 30.5 * t * base * z;
         stage.style.transform =
           "translate(" + dx + "px," + dy + "px) scale(" + z + ")";
         stage.style.transformOrigin = "49.7% 46.76%";
         let move =
           "translate(" +
-          5 * (1 - scale * (1-t)) * base +
+          5 * (1 - scale * (1 - t)) * base +
           "px," +
-          30.5 * (1 - scale * (1-t)) * base +
+          30.5 * (1 - scale * (1 - t)) * base +
           "px) scale(" +
           scale +
           ")";
@@ -214,7 +264,14 @@ async function enter(app, instant = false) {
           scene.src = "studio.webp";
           scene.style.transform = move;
         }
-        glass.style.transform = "translate(" + (5*(1-scale*(1-t))*base) + "px," + (30.5*(1-scale*(1-t))*base) + "px) scale(" + scale + ")";
+        glass.style.transform =
+          "translate(" +
+          5 * (1 - scale * (1 - t)) * base +
+          "px," +
+          30.5 * (1 - scale * (1 - t)) * base +
+          "px) scale(" +
+          scale +
+          ")";
         glass.style.opacity = 1 - Math.min(1, t * 1.8);
         if (p < 1) requestAnimationFrame(step);
         else done();
@@ -234,8 +291,12 @@ async function enter(app, instant = false) {
     say,
     beep,
     mute,
+    stopSound: () => {
+      music.pause();
+      effect?.pause();
+    },
   });
-  if (app) os(app);
+  if (app) os(app, true);
   else if (!instant && !desk.dataset.used) {
     let boot = document.createElement("div");
     boot.className = "boot";
@@ -247,7 +308,7 @@ async function enter(app, instant = false) {
           "<b>TK</b>Taarun Karthik<button>Open workspace →</button>";
         boot.querySelector("button").onclick = () => {
           boot.remove();
-          os("about");
+          $("#start").focus();
         };
         boot.querySelector("button").focus();
       },
@@ -257,6 +318,7 @@ async function enter(app, instant = false) {
   desk.dataset.used = 1;
 }
 function leave() {
+  if (document.fullscreenElement === desk) document.exitFullscreen();
   desk.hidden = true;
   room.hidden = false;
   stage.style.transform = glass.style.transform = scene.style.transform = "";
@@ -273,7 +335,7 @@ const spots = [
   ["Desk lamp", 160, 276, 162, 143, () => room.classList.toggle("off")],
   ["Mountain print", 209, 131, 230, 144],
   ["Headphones", 265, 402, 122, 138, "music"],
-  ["Books", 0, 502, 187, 185, "about"],
+  ["Books", 0, 502, 187, 185, "projects"],
   [
     "Radio",
     193,
@@ -295,26 +357,16 @@ const spots = [
   ["Chai", 467, 684, 82, 110, "Tea break. Five minutes?"],
   ["Keyboard", 590, 742, 512, 106, "terminal"],
   ["Mouse", 1152, 760, 130, 84, "projects"],
-  ["Camera", 1306, 608, 150, 100, "paint"],
-  ["Toy car", 1455, 737, 120, 61, "arcade"],
+  ["Camera", 1306, 608, 150, 100, () => photos()],
+  ["Toy car", 1455, 737, 120, 61, () => fx(true)],
   ["Clock", 1507, 642, 152, 91, theme],
   ["Monstera", 1375, 335, 235, 230, "Watered. See you next week!"],
   ["Window", 1472, 65, 197, 228, "Rain over Bengaluru"],
   ["Moon print", 1174, 0, 177, 178],
-  ["Puppy photo", 1205, 355, 66, 85, "Good dog. Excellent debugging partner."],
-  ["Pinboard", 1193, 222, 209, 126, "guestbook"],
-  [
-    "Left speaker",
-    393,
-    490,
-    98,
-    166,
-    () => {
-      mute(!muted);
-      beep();
-    },
-  ],
-  ["Right speaker", 1177, 489, 98, 164, "contact"],
+  ["Puppy photo", 1205, 355, 66, 85, () => photos(1)],
+  ["Pinboard", 1189, 222, 196, 130, board],
+  ["Left speaker", 393, 490, 98, 166, () => fx(false, -1)],
+  ["Right speaker", 1177, 489, 98, 164, () => fx(false, 1)],
 ];
 function score() {
   $("#secrets").textContent = "✧ " + count.size + " / " + spots.length;
@@ -353,7 +405,7 @@ for (let [name, x, y, w, h, action] of spots) {
     count.add(name);
     localStorage.found = JSON.stringify([...count]);
     score();
-    beep(250 + x / 3);
+    if (!/speaker|car/.test(name)) beep(250 + x / 3);
     if (!action)
       show(
         "<h2>" +

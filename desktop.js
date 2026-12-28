@@ -1,4 +1,17 @@
+import { system } from "./system.js";
 const apps = {
+  finder: [
+    "Finder",
+    "#4faafb",
+    "M12 12V18M35 12V18M26 3L20 25H26L28 46M9 30Q24 42 39 30",
+  ],
+  photos: ["Photos", "#fff", ""],
+  calendar: ["Calendar", "#fff", ""],
+  settings: [
+    "Settings",
+    "#a6acb5",
+    "M24 9a15 15 0 1 0 .1 0M24 16a8 8 0 1 0 .1 0",
+  ],
   projects: ["Projects", "#39a9ec", "M6 14H20L24 19H42V37H6Z M6 22H42"],
   about: [
     "About",
@@ -45,24 +58,7 @@ export function init(api) {
     menu = $("#menu"),
     wins = new Map();
   let z = 1;
-  const clock = () =>
-    ($("time").textContent = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    }));
-  clock();
-  setInterval(clock, 10000);
-  $("#back").onclick = api.leave;
-  $("#expand").onclick = () =>
-    document.fullscreenElement
-      ? document.exitFullscreen()
-      : desk
-          .requestFullscreen?.()
-          .catch(() => api.say("Fullscreen unavailable"));
-  $("#start").onclick = () => (menu.hidden = !menu.hidden);
-  desk.addEventListener("pointerdown", (e) => {
-    if (!e.target.closest("#start,#menu")) menu.hidden = true;
-  });
+  const shell = system({ api, apps, wins, open, desk });
   function focus(w) {
     w.hidden = false;
     w.style.zIndex = ++z;
@@ -79,7 +75,10 @@ export function init(api) {
       if (!w.hidden && !desk.hidden) fit(w, w.offsetLeft, w.offsetTop);
     }),
   );
-  async function open(id) {
+  async function open(id, reset = false) {
+    shell.hide();
+    if (reset && id === "projects" && wins.has(id))
+      wins.get(id).querySelector("button").click();
     menu.hidden = true;
     if (!Object.hasOwn(apps, id)) id = "about";
     if (wins.has(id)) {
@@ -89,7 +88,7 @@ export function init(api) {
       return;
     }
     const w = document.createElement("section");
-    w.className = "win";
+    w.className = "win " + id + "Window";
     w.tabIndex = -1;
     w.ariaLabel = apps[id][0];
     w.setAttribute("role", "dialog");
@@ -134,6 +133,7 @@ export function init(api) {
       bar.onlostpointercapture = () => (bar.onpointermove = null);
     };
     try {
+      if (shell.render(id, w.lastChild)) return;
       let app = await import("./apps/" + id + ".js");
       if (w.isConnected)
         w.cleanup = app.default(w.lastChild, {
@@ -148,7 +148,7 @@ export function init(api) {
     }
   }
   for (const [id, [name, color, path]] of Object.entries(apps)) {
-    for (const target of ["dock", "menu", "icons"]) {
+    for (const target of ["dock"]) {
       if (
         target === "icons" &&
         !["projects", "about", "resume", "guestbook", "contact"].includes(id)
@@ -166,13 +166,15 @@ export function init(api) {
             path +
             '" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>') +
         (target === "dock" ? "" : name);
+      shell.icon(b, id);
       b.onclick = () => open(id);
       $("#" + target).append(b);
     }
   }
   document.addEventListener("keydown", (e) => {
-    if (desk.hidden || $("dialog").open || $(".boot")) return;
+    if (desk.hidden || $("dialog").open || $(".boot") || $("#power")) return;
     if (e.key === "Escape") {
+      if (shell.dismiss()) return;
       if (!menu.hidden) {
         menu.hidden = true;
         return;
