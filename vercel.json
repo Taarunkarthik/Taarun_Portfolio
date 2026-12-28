@@ -1,1 +1,17 @@
-{"rewrites":[{"source":"/hi/:company","destination":"/index.html"},{"source":"/room","destination":"/index.html"},{"source":"/admin","destination":"/admin.html"}]}
+{
+  "rewrites": [
+    {
+      "source": "/hi/:company",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/room",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    }
+  ],
+  "outputDirectory": "public"
+}

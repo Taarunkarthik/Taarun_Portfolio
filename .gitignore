@@ -7,3 +7,5 @@ studio.png
 
 *.dat
 *.wav
+
+/public/
