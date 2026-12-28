@@ -99,20 +99,38 @@ function board() {
   });
   $("#sign").onclick=()=>{modal.close();enter("guestbook")};
 }
-function shelf(){
- show('<div class="volumes">'+projects.map(([name],i)=>`<button style="--h:${[32,14,23,9,18,0][i%6]}px;--t:${[22,162,7,208,32,351][i%6]}">${esc(name)}</button>`).join("")+'</div>');
- $("article").querySelectorAll(".volumes button").forEach((b,i)=>b.onclick=()=>{
-   b.classList.add("lift");
-   setTimeout(()=>{if(modal.open&&b.isConnected)projectPage($("article"),{projectIndex:i})},reduce.matches?0:220);
- });
-}
-function clockText(seconds=false){
- return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",...(seconds?{second:"2-digit"}:{})});
+// Coordinates on the 1672 × 941 room photograph, from left to right.
+const bookSpines = [
+  [0, 496, 36, 190], [36, 495, 45, 188], [81, 510, 38, 175],
+  [119, 511, 21, 176], [140, 525, 28, 163], [168, 525, 38, 165]
+];
+let bookTimer;
+function liftBook(index, button) {
+  clearTimeout(bookTimer);
+  stage.querySelector(".bookLift")?.remove();
+  const [x,y,width,height]=bookSpines[index];
+  const art=document.createElement("span");
+  art.className="bookLift";
+  art.style.backgroundSize=`${1672/width*100}% ${941/height*100}%`;
+  art.style.backgroundPosition=`${100*x/(1672-width)}% ${100*y/(941-height)}%`;
+  button.append(art);
+  bookTimer=setTimeout(()=>{
+    art.remove();
+    show("");
+    projectPage($("article"),{projectIndex:index});
+    $("article").scrollTop=0;
+  },reduce.matches?0:260);
 }
 function roomTime(){
- show('<div class="deskTime"><small>Your local time</small><strong></strong><span></span></div>');
- $(".deskTime strong").textContent=clockText(true);
- $(".deskTime span").textContent=Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll("_"," ");
+ const now=new Date();
+ const time=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true});
+ const message="It’s "+time+".";
+ if(!window.speechSynthesis){say(message);return}
+ const voice=new SpeechSynthesisUtterance(message);
+ voice.lang="en-US";
+ voice.onerror=e=>{if(!["interrupted","canceled"].includes(e.error))say(message)};
+ speechSynthesis.cancel();
+ speechSynthesis.speak(voice);
 }
 music.onvolumechange = () => {
   if (effect) effect.volume = music.volume;
@@ -410,7 +428,7 @@ const spots = [
   ["Desk lamp", 160, 276, 162, 143, () => room.classList.toggle("off")],
   ["Mountain print", 209, 131, 230, 144],
   ["Headphones", 265, 402, 122, 138, "music"],
-  ["Books", 0, 502, 207, 185, shelf],
+  ...bookSpines.map((rect,index)=>[projects[index][0],...rect,button=>liftBook(index,button)]),
   [
     "Radio",
     193,
@@ -443,6 +461,7 @@ const spots = [
   ["Right speaker", 1177, 489, 98, 164, () => funky(1)],
 ];
 if (count.delete("Puppy photo")) count.add("Pinboard");
+count.delete("Books");
 function score() {
   $("#secrets").textContent = "✧ " + count.size + " / " + spots.length;
 }
@@ -469,7 +488,7 @@ for (let [name, x, y, w, h, action] of spots) {
   stage.append(b);
   if(name==="Clock"){
     const face=document.createElement("span");face.className="clockFace";b.append(face);
-    const tick=()=>{const now=new Date();face.textContent=[now.getHours(),now.getMinutes()].map(n=>String(n).padStart(2,"0")).join(":");const readout=$(".deskTime strong");if(readout)readout.textContent=clockText(true)};
+    const tick=()=>{const now=new Date();face.textContent=[now.getHours(),now.getMinutes()].map(n=>String(n).padStart(2,"0")).join(":");};
     tick();setInterval(tick,1000);document.addEventListener("visibilitychange",tick);
   }
   b.onfocus = () => {
@@ -486,9 +505,9 @@ for (let [name, x, y, w, h, action] of spots) {
     count.add(name);
     localStorage.found = JSON.stringify([...count]);
     score();
-    if (!/speaker|car|camera/.test(name)) beep(250 + x / 3);
+    if (!/speaker|car|camera|clock/i.test(name)) beep(250 + x / 3);
     if (!action) printView(name === "Moon print");
-    else if (typeof action === "function") action();
+    else if (typeof action === "function") action(b);
     else if (action.includes(" ")) say(action);
     else enter(action);
   };

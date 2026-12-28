@@ -1477,3 +1477,6 @@
 .deskTime{padding:25px;text-align:center;display:grid;gap:12px}.deskTime strong{font:500 clamp(32px,7vw,60px) monospace}
 @media(prefers-reduced-motion:reduce){.cork{animation:none}.volumes button{transition:none}}
 .cork{animation:none}
+.bookLift{position:absolute;inset:0;background-image:url(studio.webp);pointer-events:none;animation:liftDeskBook .26s ease-out forwards;border-radius:2px;filter:drop-shadow(2px 4px 3px #0006)}
+@keyframes liftDeskBook{to{transform:translateY(-10%)}}
+@media(prefers-reduced-motion:reduce){.bookLift{animation:none}}
