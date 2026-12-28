@@ -1,23 +1,34 @@
+export const pins = [
+  "City lights",
+  "The last light",
+  "Golden retriever",
+  "Rain on the avenue",
+].map((label, i) => ({ label, file: "pin" + i + ".webp" }));
 export default function gallery(p, { index } = {}) {
   const labels = [
+    ...pins.map((p) => p.label),
     "Still water",
     "Window seat",
     "After the rain",
     "Filter coffee",
     "Golden Gate",
   ];
-  let i = index ?? Math.floor(Math.random() * 4);
+  let i = index ?? Math.floor(Math.random() * labels.length);
   p.innerHTML =
     '<div class="gallery"><img><div><button aria-label="Previous photo">‹</button><strong></strong><button aria-label="Next photo">›</button></div><footer></footer></div>';
   let root = p.firstChild,
     img = root.firstChild;
-  const file = (k) => (k === 4 ? "coast.webp" : "photo" + k + ".webp");
+  const file = (k) =>
+    pins[k]?.file ??
+    (k === labels.length - 1
+      ? "coast.webp"
+      : "photo" + (k - pins.length) + ".webp");
   function draw(k) {
-    i = (k + 5) % 5;
+    i = (k + labels.length) % labels.length;
     img.src = file(i);
     img.alt = labels[i];
     root.querySelector("strong").textContent =
-      labels[i] + "  ·  " + (i + 1) + " / 5";
+      labels[i] + "  ·  " + (i + 1) + " / " + labels.length;
   }
   let [prev, next] = root.querySelectorAll("button");
   prev.onclick = () => draw(i - 1);

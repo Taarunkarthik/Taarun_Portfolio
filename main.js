@@ -1,6 +1,6 @@
 import { tracks, current } from "./tracks.js";
 import { details } from "./data.js";
-import gallery from "./apps/photos.js";
+import gallery, { pins } from "./apps/photos.js";
 import { intro, journey, links, projects, esc, ready, github } from "./data.js";
 const $ = (s) => document.querySelector(s),
   stage = $("#stage"),
@@ -62,19 +62,17 @@ function photos(i) {
 function board() {
   show(
     '<h2>Pinboard</h2><div class="board">' +
-      [2, 0, 3, 1]
+      pins
         .map(
-          (i) =>
-            '<button aria-label="View photo"><img src="photo' +
-            i +
-            '.webp" alt=""></button>',
+          ({ label, file }) =>
+            `<button aria-label="${label}"><img src="${file}" alt=""></button>`,
         )
         .join("") +
       '</div><button id="sign">Sign guestbook →</button>',
   );
   document
     .querySelectorAll(".board button")
-    .forEach((b, k) => (b.onclick = () => photos([2, 0, 3, 1][k])));
+    .forEach((b, k) => (b.onclick = () => photos(k)));
   $("#sign").onclick = () => {
     modal.close();
     enter("guestbook");
@@ -103,6 +101,25 @@ function say(t) {
   clearTimeout(timer);
   timer = setTimeout(() => (out.hidden = true), 2700);
 }
+function printView(moon) {
+  const [file, title, caption] = moon
+    ? [
+        "moon",
+        "Above the pines",
+        "A full moon hangs just above the treetops. Along its lower edge, the tallest branches reach into the light.",
+      ]
+    : [
+        "summit",
+        "Alpenglow",
+        "The last sunlight catches the snow along the ridgeline. Below, mist settles between folds of dark pine forest.",
+      ];
+  modal.classList.add("scenery");
+  modal.style.setProperty("--print", "url(" + file + ".webp)");
+  show(
+    `<figure><img src="${file}.webp" alt="${caption}"><figcaption><h2>${title}</h2><p>${caption}</p></figcaption></figure>`,
+  );
+}
+modal.addEventListener("close", () => modal.classList.remove("scenery"));
 function show(h) {
   $("article").innerHTML = h;
   modal.showModal();
@@ -384,11 +401,11 @@ const spots = [
   ["Monstera", 1375, 335, 235, 230, "Watered. See you next week!"],
   ["Window", 1472, 65, 197, 228, "Rain over Bengaluru"],
   ["Moon print", 1174, 0, 177, 178],
-  ["Puppy photo", 1205, 355, 66, 85, () => photos(1)],
-  ["Pinboard", 1189, 222, 196, 130, board],
+  ["Pinboard", 1185, 220, 221, 225, board],
   ["Left speaker", 393, 490, 98, 166, () => fx(false, -1)],
   ["Right speaker", 1177, 489, 98, 164, () => fx(false, 1)],
 ];
+if (count.delete("Puppy photo")) count.add("Pinboard");
 function score() {
   $("#secrets").textContent = "✧ " + count.size + " / " + spots.length;
 }
@@ -428,16 +445,7 @@ for (let [name, x, y, w, h, action] of spots) {
     localStorage.found = JSON.stringify([...count]);
     score();
     if (!/speaker|car/.test(name)) beep(250 + x / 3);
-    if (!action)
-      show(
-        "<h2>" +
-          name +
-          '</h2><img class="artprint" alt="' +
-          name +
-          '" src="' +
-          (name === "Moon print" ? "moon" : "summit") +
-          '.webp">',
-      );
+    if (!action) printView(name === "Moon print");
     else if (typeof action === "function") action();
     else if (action.includes(" ")) say(action);
     else enter(action);
