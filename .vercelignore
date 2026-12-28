@@ -1,0 +1,8 @@
+*.dat
+studio.png
+room/render.py
+node_modules
+
+
+*.dat
+*.wav

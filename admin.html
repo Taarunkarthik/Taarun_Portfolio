@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Studio admin</title
+  ><meta name="viewport" content="width=device-width,initial-scale=1" /><link
+    rel="stylesheet"
+    href="/style.css"
+  />
+  <body
+    style="
+      overflow: auto;
+      background: #faf9f6;
+      color: #142820;
+      max-width: 800px;
+      margin: auto;
+    "
+  >
+    <article>
+      <h1>Studio admin</h1>
+      <p role="status"></p>
+      <div></div>
+    </article>
+    <script type="module">
+      import { esc, projects } from "/data.js";
+      const root = document.querySelector("div"),
+        status = document.querySelector("p");
+      async function api(body) {
+        let r = await fetch(
+          "/api/studio?admin=1",
+          body
+            ? {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            : {},
+        );
+        if (!r.ok)
+          throw Error(
+            r.status === 503
+              ? "Connect private Blob storage and configure admin secrets."
+              : "Check your session, password or field values.",
+          );
+        return r.json();
+      }
+      function login() {
+        root.innerHTML =
+          '<form><input type="password" required aria-label="Password" autocomplete="current-password"><button>Sign in</button></form>';
+        root.firstChild.onsubmit = async (e) => {
+          e.preventDefault();
+          await api({ login: root.querySelector("input").value });
+          await load();
+        };
+      }
+      window.onunhandledrejection = (e) =>
+        (status.textContent = e.reason.message);
+      async function load() {
+        let d = await api();
+        status.textContent = "";
+        root.innerHTML =
+          '<button>Sign out</button><h2>Guestbook</h2><section></section><form><label>Projects · title, repository, stack, description, optional live URL<textarea rows="12">' +
+          esc(
+            JSON.stringify(d.projects.length ? d.projects : projects, null, 2),
+          ) +
+          "</textarea></label><label>Greetings · map /hi/ slugs to text<textarea>" +
+          esc(JSON.stringify(d.links, null, 2)) +
+          "</textarea></label><button>Save changes</button></form><h2>Visits</h2>" +
+          d.visits.map((v) => esc(v.at + " · " + v.link)).join("<br>");
+        root.firstChild.onclick = async () => {
+          await api({ logout: true });
+          login();
+        };
+        for (let e of d.entries) {
+          let row = document.createElement("p");
+          row.textContent = e.name + " — " + e.message;
+          for (let approve of e.approved ? [false] : [true, false]) {
+            let b = document.createElement("button");
+            b.textContent = approve ? "Approve" : "Remove";
+            b.onclick = async () => {
+              await api({ id: e.id, approve });
+              await load();
+            };
+            row.append(b);
+          }
+          root.querySelector("section").append(row);
+        }
+        root.querySelector("form").onsubmit = async (e) => {
+          e.preventDefault();
+          await api({
+            projects: JSON.parse(e.target[0].value),
+            links: JSON.parse(e.target[1].value),
+          });
+          status.textContent = "Saved";
+          scrollTo(0, 0);
+        };
+      }
+      login();
+    </script>
+  </body>
+</html>

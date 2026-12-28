@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <base href="/" />
+    <title>Taarun Karthik • The Studio</title>
+    <meta
+      name="description"
+      content="Explore Taarun Karthik’s workspace in Bengaluru. AI, developer tools and full-stack projects."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" as="image" href="studio.webp" />
+  </head>
+  <body>
+    <main id="room">
+      <div id="stage">
+        <img
+          id="scene"
+          src="studio.webp"
+          alt="A walnut desk beside a rainy window, with a monitor, books, radio and chai"
+        />
+        <div id="lights"></div>
+        <div id="dust"></div>
+        <button id="glass" class="wall">
+          <small>✳ &nbsp; BENGALURU, INDIA</small><strong>Taarun Karthik</strong
+          ><span>Software developer</span><b>Enter desktop &nbsp; →</b>
+        </button>
+        <aside id="note" hidden></aside>
+      </div>
+      <div id="controls">
+        <button id="quick">In a hurry? &nbsp; View portfolio ↗</button
+        ><button id="secrets">✧ 0 / 20</button
+        ><button id="theme" aria-label="Change time of day">☀</button
+        ><button id="sound" aria-label="Toggle sound">Sound off</button>
+      </div>
+      <small id="rotate">Rotate for the full desk</small>
+    </main>
+    <section id="desktop" class="wall" hidden>
+      <header>
+        <button id="start">✳ &nbsp; Studio</button
+        ><button id="back">← Room</button><button id="fast">Quick view</button
+        ><button id="expand" aria-label="Fullscreen">⛶</button><time></time>
+      </header>
+      <div id="icons"></div>
+      <nav id="dock"></nav>
+      <div id="menu" hidden></div>
+    </section>
+    <dialog id="modal">
+      <button id="dismiss" aria-label="Close">×</button>
+      <article></article>
+    </dialog>
+    <output role="status" hidden></output>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

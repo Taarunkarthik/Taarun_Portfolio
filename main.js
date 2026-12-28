@@ -1,0 +1,371 @@
+import { intro, journey, links, projects, esc, ready, github } from "./data.js";
+const $ = (s) => document.querySelector(s),
+  stage = $("#stage"),
+  room = $("#room"),
+  desk = $("#desktop"),
+  modal = $("dialog"),
+  glass = $("#glass"),
+  scene = $("#scene"),
+  reduce = matchMedia("(prefers-reduced-motion: reduce)"),
+  q = new URLSearchParams(location.search);
+let count = new Set(JSON.parse(localStorage.found || "[]")),
+  timer,
+  busy = false,
+  muted = true,
+  mode = 0,
+  engine,
+  os;
+const music = new Audio("track1.mp3");
+music.preload = "none";
+music.volume = 0.45;
+music.onended = () => play(music.src.endsWith("1.mp3") ? 0 : 1);
+function play(i) {
+  music.src = "track" + i + ".mp3";
+  music.play().catch(() => say("Tap play to start audio"));
+  mute(false);
+}
+function mute(v) {
+  muted = v;
+  music.muted = v;
+  $("#sound").textContent = v ? "Sound off" : "Sound on";
+}
+$("#sound").onclick = () => {
+  mute(!muted);
+  beep();
+};
+let ctx;
+function beep(f = 520) {
+  if (muted) return;
+  ctx ??= new AudioContext();
+  let o = ctx.createOscillator(),
+    g = ctx.createGain();
+  o.frequency.value = f;
+  o.connect(g).connect(ctx.destination);
+  g.gain.value = 0.05;
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.19);
+  o.start();
+  o.stop(ctx.currentTime + 0.2);
+}
+function say(t) {
+  let out = $("output");
+  out.textContent = t;
+  out.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => (out.hidden = true), 2700);
+}
+function show(h) {
+  $("article").innerHTML = h;
+  modal.showModal();
+}
+$("#dismiss").onclick = () => modal.close();
+function quick() {
+  show(
+    intro +
+      links +
+      "<h2>Selected work</h2>" +
+      projects
+        .map(
+          ([n, r, t, d]) =>
+            '<hr><h3><a target="_blank" rel="noopener" href="' +
+            github +
+            "/" +
+            encodeURIComponent(r) +
+            '">' +
+            esc(n) +
+            " ↗</a></h3><small>" +
+            esc(t) +
+            "</small><p>" +
+            esc(d) +
+            "</p>",
+        )
+        .join("") +
+      journey,
+  );
+}
+$("#quick").onclick = $("#fast").onclick = quick;
+function theme() {
+  mode = (mode + 1) % 3;
+  document.body.className = ["", "day", "night"][mode];
+  $("#theme").textContent = ["☀", "☾", "◒"][mode];
+  say(["Dusk", "Morning", "Midnight"][mode]);
+}
+$("#theme").onclick = theme;
+const company = location.pathname.match(/^\/hi\/([\w-]{1,50})/)?.[1];
+if (company) {
+  let note = $("#note");
+  note.hidden = false;
+  note.textContent = "Hello, " + company.replaceAll("-", " ") + "!";
+  ready.then((a) => {
+    if (typeof a.links?.[company] === "string")
+      note.textContent = a.links[company];
+  });
+}
+fetch("/api/studio", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ hit: company || "room" }),
+}).catch(() => {});
+let base,
+  offset = 0;
+function fit() {
+  base = Math.max(innerHeight / 941, innerWidth / 1672);
+  offset = Math.max(-1, Math.min(1, offset));
+  stage.style.width = 1672 * base + "px";
+  stage.style.height = 941 * base + "px";
+  stage.style.left = ((innerWidth - 1672 * base) * (1 + offset)) / 2 + "px";
+  stage.style.top = (innerHeight - 941 * base) * 0.53 + "px";
+}
+fit();
+addEventListener("resize", fit);
+let touch;
+room.ontouchstart = (e) => (touch = [e.touches[0].clientX, offset]);
+room.ontouchmove = (e) => {
+  if (!busy && 1672 * base > innerWidth + 2) {
+    offset =
+      touch[1] +
+      (2 * (touch[0] - e.touches[0].clientX)) / (1672 * base - innerWidth);
+    fit();
+  }
+};
+room.onpointermove = (e) => {
+  if (!busy && !reduce.matches && e.pointerType === "mouse") {
+    engine?.drift(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+    if (innerWidth / innerHeight < 1.5 && innerWidth > 700) {
+      offset = Math.max(-1, Math.min(1, (e.clientX / innerWidth - 0.5) * 2.45));
+      fit();
+    }
+  }
+};
+for (let i = 0; i < 55; i++) {
+  let a = document.createElement("i");
+  a.style.cssText =
+    "left:" +
+    Math.random() * 100 +
+    "%;top:" +
+    Math.random() * 100 +
+    "%;animation-delay:-" +
+    Math.random() * 10 +
+    "s";
+  $("#dust").append(a);
+}
+const frames = [];
+function load() {
+  if (frames.length || reduce.matches) return;
+  for (let i = 0; i < 48; i++) {
+    let im = new Image();
+    im.src = "/room/path/" + i + ".webp";
+    frames.push(im);
+  }
+}
+if (!reduce.matches && !q.has("desktop") && !q.has("open")) {
+  import("./projection.js")
+    .then((m) => (engine = m.init(stage)))
+    .catch(() => {});
+  if (!navigator.connection?.saveData && innerWidth > 750)
+    setTimeout(load, 1800);
+}
+async function enter(app, instant = false) {
+  if (busy) return;
+  busy = true;
+  beep(410);
+  let mod = import("./desktop.js");
+  if (!instant && !reduce.matches) {
+    load();
+    engine?.hide(true);
+    $("#controls").hidden = true;
+    $("#rotate").hidden = true;
+    let start = performance.now(),
+      x = parseFloat(stage.style.left),
+      y = parseFloat(stage.style.top);
+    await new Promise((done) => {
+      function step(now) {
+        let p = Math.max(0, Math.min(1, (now - start) / 1950)),
+          i = Math.round(p * 47),
+          t = i / 47;
+        t = t * t * (3 - 2 * t);
+        let frame = frames[i],
+          ok = frame?.naturalWidth > 0,
+          scale = 1 / (1 - 0.58 * t),
+          z =
+            1 +
+            (Math.max(
+              innerWidth / (652 * base * scale),
+              innerHeight / (330 * base * scale),
+            ) -
+              1) *
+              t ** 4;
+        let dx = (innerWidth / 2 - x - 831 * base) * t - 5*t*base*z,
+          dy = (innerHeight / 2 - y - 440 * base) * t - 30.5*t*base*z;
+        stage.style.transform =
+          "translate(" + dx + "px," + dy + "px) scale(" + z + ")";
+        stage.style.transformOrigin = "49.7% 46.76%";
+        let move =
+          "translate(" +
+          5 * (1 - scale * (1-t)) * base +
+          "px," +
+          30.5 * (1 - scale * (1-t)) * base +
+          "px) scale(" +
+          scale +
+          ")";
+        if (ok) {
+          scene.src = frame.src;
+          scene.style.transform = "";
+        } else {
+          scene.src = "studio.webp";
+          scene.style.transform = move;
+        }
+        glass.style.transform = "translate(" + (5*(1-scale*(1-t))*base) + "px," + (30.5*(1-scale*(1-t))*base) + "px) scale(" + scale + ")";
+        glass.style.opacity = 1 - Math.min(1, t * 1.8);
+        if (p < 1) requestAnimationFrame(step);
+        else done();
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  room.hidden = true;
+  desk.hidden = false;
+  busy = false;
+  os ??= (await mod).init({
+    leave,
+    quick,
+    theme,
+    music,
+    play,
+    say,
+    beep,
+    mute,
+  });
+  if (app) os(app);
+  else if (!instant && !desk.dataset.used) {
+    let boot = document.createElement("div");
+    boot.className = "boot";
+    boot.innerHTML = "<b>✳</b><i></i>";
+    desk.append(boot);
+    setTimeout(
+      () => {
+        boot.innerHTML =
+          "<b>TK</b>Taarun Karthik<button>Open workspace →</button>";
+        boot.querySelector("button").onclick = () => {
+          boot.remove();
+          os("about");
+        };
+        boot.querySelector("button").focus();
+      },
+      reduce.matches ? 0 : 800,
+    );
+  }
+  desk.dataset.used = 1;
+}
+function leave() {
+  desk.hidden = true;
+  room.hidden = false;
+  stage.style.transform = glass.style.transform = scene.style.transform = "";
+  scene.src = "studio.webp";
+  glass.style.opacity = 1;
+  engine?.hide(false);
+  $("#controls").hidden = $("#rotate").hidden = false;
+  offset = 0;
+  fit();
+  glass.focus({ preventScroll: true });
+}
+glass.onclick = () => enter();
+const spots = [
+  ["Desk lamp", 160, 276, 162, 143, () => room.classList.toggle("off")],
+  ["Mountain print", 209, 131, 230, 144],
+  ["Headphones", 265, 402, 122, 138, "music"],
+  ["Books", 0, 502, 187, 185, "about"],
+  [
+    "Radio",
+    193,
+    606,
+    154,
+    90,
+    () => {
+      if (music.paused) {
+        play(Math.floor(Math.random() * 2));
+        say("Studio radio • Playing");
+      } else {
+        music.pause();
+        say("Radio paused");
+      }
+    },
+  ],
+  ["Notebook", 80, 743, 259, 115, "notes"],
+  ["Student ID", 354, 744, 98, 116, "resume"],
+  ["Chai", 467, 684, 82, 110, "Tea break. Five minutes?"],
+  ["Keyboard", 590, 742, 512, 106, "terminal"],
+  ["Mouse", 1152, 760, 130, 84, "projects"],
+  ["Camera", 1306, 608, 150, 100, "paint"],
+  ["Toy car", 1455, 737, 120, 61, "arcade"],
+  ["Clock", 1507, 642, 152, 91, theme],
+  ["Monstera", 1375, 335, 235, 230, "Watered. See you next week!"],
+  ["Window", 1472, 65, 197, 228, "Rain over Bengaluru"],
+  ["Moon print", 1174, 0, 177, 178],
+  ["Puppy photo", 1205, 355, 66, 85, "Good dog. Excellent debugging partner."],
+  ["Pinboard", 1193, 222, 209, 126, "guestbook"],
+  [
+    "Left speaker",
+    393,
+    490,
+    98,
+    166,
+    () => {
+      mute(!muted);
+      beep();
+    },
+  ],
+  ["Right speaker", 1177, 489, 98, 164, "contact"],
+];
+function score() {
+  $("#secrets").textContent = "✧ " + count.size + " / " + spots.length;
+}
+score();
+$("#secrets").onclick = () => {
+  stage.classList.toggle("hints");
+  say("Look for objects on the desk. Swipe sideways to explore.");
+};
+for (let [name, x, y, w, h, action] of spots) {
+  let b = document.createElement("button");
+  b.className = "hot";
+  b.ariaLabel = name;
+  b.style.cssText =
+    "left:" +
+    x / 16.72 +
+    "%;top:" +
+    y / 9.41 +
+    "%;width:" +
+    w / 16.72 +
+    "%;height:" +
+    h / 9.41 +
+    "%";
+  stage.append(b);
+  b.onfocus = () => {
+    if (b.matches(":focus-visible") && 1672 * base > innerWidth) {
+      offset =
+        (2 * ((x + w / 2) * base - innerWidth / 2)) /
+          (1672 * base - innerWidth) -
+        1;
+      fit();
+    }
+  };
+  b.onclick = () => {
+    if (busy) return;
+    count.add(name);
+    localStorage.found = JSON.stringify([...count]);
+    score();
+    beep(250 + x / 3);
+    if (!action)
+      show(
+        "<h2>" +
+          name +
+          '</h2><svg width="100%" viewBox="' +
+          [x, y, w, h].join(" ") +
+          '"><image href="/studio.webp" width="1672" height="941"/></svg>',
+      );
+    else if (typeof action === "function") action();
+    else if (action.includes(" ")) say(action);
+    else enter(action);
+  };
+}
+if (q.has("desktop") || q.has("open")) enter(q.get("open"), true);
+if (q.has("quick")) quick();
