@@ -90,7 +90,7 @@ function art(r) {
     "</g></svg>"
   );
 }
-export default (p) => {
+export default (p, {projectIndex} = {}) => {
   p.classList.add("workApp");
   function list() {
     p.innerHTML =
@@ -156,5 +156,5 @@ export default (p) => {
     }
     p.scrollTop = 0;
   }
-  list();
+  if (Number.isInteger(projectIndex)) view(projectIndex); else list();
 };

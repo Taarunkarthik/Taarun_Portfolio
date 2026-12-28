@@ -1,6 +1,7 @@
 import { tracks, current } from "./tracks.js";
 import { details } from "./data.js";
-import gallery from "./apps/photos.js";
+import projectPage from "./apps/projects.js";
+import gallery, { pins } from "./apps/photos.js";
 import { intro, journey, links, projects, esc, ready, github } from "./data.js";
 const $ = (s) => document.querySelector(s),
   stage = $("#stage"),
@@ -80,17 +81,38 @@ function shutter() {
   cameraClick.play().catch(() => say("Camera audio unavailable"));
 }
 function board() {
-  modal.classList.add("photoViewer");
-  show("");
-  gallery($("article"), { index: 0 });
-  let sign = document.createElement("button");
-  sign.id = "sign";
-  sign.textContent = "Sign guestbook →";
-  sign.onclick = () => {
-    modal.close();
-    enter("guestbook");
-  };
-  $("article").querySelector(".gallery").appendChild(sign);
+  modal.classList.remove("photoViewer");
+  show('<section class="cork" aria-label="Pinboard">'+pins.map(({file,label})=>`<button aria-label="${label}"><img src="${file}" alt=""></button>`).join("")+'</section><button id="sign">Sign guestbook →</button>');
+  const boardView=$(".cork");
+  const origin=$('[aria-label="Pinboard"].hot').getBoundingClientRect();
+  const target=boardView.getBoundingClientRect();
+  if(!reduce.matches)boardView.animate([
+    {transform:`translate(${origin.x+origin.width/2-target.x-target.width/2}px,${origin.y+origin.height/2-target.y-target.height/2}px) scale(${origin.width/target.width})`,opacity:.35},
+    {transform:"none",opacity:1}
+  ],{duration:420,easing:"cubic-bezier(.2,.75,.2,1)"});
+  $("article").querySelectorAll(".cork button").forEach((button,index)=>button.onclick=()=>{
+    modal.classList.add("photoViewer");
+    gallery($("article"),{index});
+    const back=document.createElement("button");
+    back.id="sign";back.textContent="Back to pinboard";back.onclick=board;
+    $(".gallery").append(back);
+  });
+  $("#sign").onclick=()=>{modal.close();enter("guestbook")};
+}
+function shelf(){
+ show('<div class="volumes">'+projects.map(([name],i)=>`<button style="--h:${[32,14,23,9,18,0][i%6]}px;--t:${[22,162,7,208,32,351][i%6]}">${esc(name)}</button>`).join("")+'</div>');
+ $("article").querySelectorAll(".volumes button").forEach((b,i)=>b.onclick=()=>{
+   b.classList.add("lift");
+   setTimeout(()=>{if(modal.open&&b.isConnected)projectPage($("article"),{projectIndex:i})},reduce.matches?0:220);
+ });
+}
+function clockText(seconds=false){
+ return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",...(seconds?{second:"2-digit"}:{})});
+}
+function roomTime(){
+ show('<div class="deskTime"><small>Your local time</small><strong></strong><span></span></div>');
+ $(".deskTime strong").textContent=clockText(true);
+ $(".deskTime span").textContent=Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll("_"," ");
 }
 music.onvolumechange = () => {
   if (effect) effect.volume = music.volume;
@@ -135,6 +157,7 @@ function printView(moon) {
 }
 modal.addEventListener("close", () => modal.classList.remove("scenery","photoViewer"));
 function show(h) {
+  $("article").classList.remove("workApp");
   $("article").innerHTML = h;
   modal.showModal();
 }
@@ -387,7 +410,7 @@ const spots = [
   ["Desk lamp", 160, 276, 162, 143, () => room.classList.toggle("off")],
   ["Mountain print", 209, 131, 230, 144],
   ["Headphones", 265, 402, 122, 138, "music"],
-  ["Books", 0, 502, 187, 185, "projects"],
+  ["Books", 0, 502, 207, 185, shelf],
   [
     "Radio",
     193,
@@ -411,7 +434,7 @@ const spots = [
   ["Mouse", 1152, 760, 130, 84, "projects"],
   ["Camera", 1306, 608, 150, 100, shutter],
   ["Toy car", 1455, 737, 120, 61, () => fx(true)],
-  ["Clock", 1507, 642, 152, 91, "clock"],
+  ["Clock", 1507, 642, 152, 91, roomTime],
   ["Monstera", 1375, 335, 235, 230, "Watered. See you next week!"],
   ["Window", 1472, 65, 197, 228, "Rain over Bengaluru"],
   ["Moon print", 1174, 0, 177, 178],
@@ -444,6 +467,11 @@ for (let [name, x, y, w, h, action] of spots) {
     h / 9.41 +
     "%";
   stage.append(b);
+  if(name==="Clock"){
+    const face=document.createElement("span");face.className="clockFace";b.append(face);
+    const tick=()=>{const now=new Date();face.textContent=[now.getHours(),now.getMinutes()].map(n=>String(n).padStart(2,"0")).join(":");const readout=$(".deskTime strong");if(readout)readout.textContent=clockText(true)};
+    tick();setInterval(tick,1000);document.addEventListener("visibilitychange",tick);
+  }
   b.onfocus = () => {
     if (b.matches(":focus-visible") && 1672 * base > innerWidth) {
       offset =
