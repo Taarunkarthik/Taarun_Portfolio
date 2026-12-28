@@ -55,21 +55,20 @@ function fx(car = false, side = 0) {
   effect.volume = music.volume;
   effect.play().catch(() => say("Audio unavailable"));
 }
+const speakerClips = Object.fromEntries(["left","right"].map(side => [
+  side, [0,1].map(index => {
+    const clip = new Audio("speaker-"+side+"-"+index+".mp3");
+    clip.preload = "auto";
+    return clip;
+  })
+]));
 function funky(side) {
-  if (muted) {
-    music.pause();
-    mute(false);
-  }
+  const clips = speakerClips[side < 0 ? "left" : "right"];
   effect?.pause();
-  const files = ["quirk0.mp3", "quirk1.mp3"];
-  effect = new Audio(files[Math.floor(Math.random() * files.length)]);
-  ctx ??= new AudioContext();
-  ctx.resume();
-  const pan = ctx.createStereoPanner();
-  pan.pan.value = 0.75 * side;
-  ctx.createMediaElementSource(effect).connect(pan).connect(ctx.destination);
+  effect = clips[Math.floor(Math.random()*clips.length)];
   effect.volume = music.volume;
-  effect.play().catch(() => say("Audio unavailable"));
+  effect.currentTime = 0;
+  effect.play().catch(() => say("Speaker playback unavailable"));
 }
 const cameraClick = new Audio("camera-click.mp3");
 cameraClick.preload = "auto";

@@ -13,18 +13,5 @@
       "destination": "/admin.html"
     }
   ],
-  "outputDirectory": "public",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "taarunportfolio-eight.vercel.app"
-        }
-      ],
-      "destination": "https://taarunkarthiks-portfolio.vercel.app/:path*",
-      "permanent": true
-    }
-  ]
+  "outputDirectory": "public"
 }
