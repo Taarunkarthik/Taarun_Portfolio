@@ -1,6 +1,6 @@
 import { tracks, current } from "./tracks.js";
 import { details } from "./data.js";
-import gallery, { pins } from "./apps/photos.js";
+import gallery from "./apps/photos.js";
 import { intro, journey, links, projects, esc, ready, github } from "./data.js";
 const $ = (s) => document.querySelector(s),
   stage = $("#stage"),
@@ -55,28 +55,43 @@ function fx(car = false, side = 0) {
   effect.volume = music.volume;
   effect.play().catch(() => say("Audio unavailable"));
 }
-function photos(i) {
-  show("");
-  gallery($("article"), { index: i });
+function funky(side) {
+  if (muted) {
+    music.pause();
+    mute(false);
+  }
+  effect?.pause();
+  const files = ["quirk0.mp3", "quirk1.mp3"];
+  effect = new Audio(files[Math.floor(Math.random() * files.length)]);
+  ctx ??= new AudioContext();
+  ctx.resume();
+  const pan = ctx.createStereoPanner();
+  pan.pan.value = 0.75 * side;
+  ctx.createMediaElementSource(effect).connect(pan).connect(ctx.destination);
+  effect.volume = music.volume;
+  effect.play().catch(() => say("Audio unavailable"));
+}
+function shutter() {
+  if (muted) {
+    music.pause();
+    mute(false);
+  }
+  effect?.pause();
+  effect=new Audio("shutter.mp3");
+  effect.volume=music.volume;
+  effect.play().catch(()=>say("Audio unavailable"));
 }
 function board() {
-  show(
-    '<h2>Pinboard</h2><div class="board">' +
-      pins
-        .map(
-          ({ label, file }) =>
-            `<button aria-label="${label}"><img src="${file}" alt=""></button>`,
-        )
-        .join("") +
-      '</div><button id="sign">Sign guestbook →</button>',
-  );
-  document
-    .querySelectorAll(".board button")
-    .forEach((b, k) => (b.onclick = () => photos(k)));
-  $("#sign").onclick = () => {
+  show("");
+  gallery($("article"), { index: 0 });
+  let sign = document.createElement("button");
+  sign.id = "sign";
+  sign.textContent = "Sign guestbook →";
+  sign.onclick = () => {
     modal.close();
     enter("guestbook");
   };
+  $("article").appendChild(sign);
 }
 music.onvolumechange = () => {
   if (effect) effect.volume = music.volume;
@@ -395,15 +410,15 @@ const spots = [
   ["Chai", 467, 684, 82, 110, "Tea break. Five minutes?"],
   ["Keyboard", 590, 742, 512, 106, "terminal"],
   ["Mouse", 1152, 760, 130, 84, "projects"],
-  ["Camera", 1306, 608, 150, 100, () => photos()],
+  ["Camera", 1306, 608, 150, 100, shutter],
   ["Toy car", 1455, 737, 120, 61, () => fx(true)],
   ["Clock", 1507, 642, 152, 91, "clock"],
   ["Monstera", 1375, 335, 235, 230, "Watered. See you next week!"],
   ["Window", 1472, 65, 197, 228, "Rain over Bengaluru"],
   ["Moon print", 1174, 0, 177, 178],
   ["Pinboard", 1185, 220, 221, 225, board],
-  ["Left speaker", 393, 490, 98, 166, () => fx(false, -1)],
-  ["Right speaker", 1177, 489, 98, 164, () => fx(false, 1)],
+  ["Left speaker", 393, 490, 98, 166, () => funky(-1)],
+  ["Right speaker", 1177, 489, 98, 164, () => funky(1)],
 ];
 if (count.delete("Puppy photo")) count.add("Pinboard");
 function score() {
@@ -444,7 +459,7 @@ for (let [name, x, y, w, h, action] of spots) {
     count.add(name);
     localStorage.found = JSON.stringify([...count]);
     score();
-    if (!/speaker|car/.test(name)) beep(250 + x / 3);
+    if (!/speaker|car|camera/.test(name)) beep(250 + x / 3);
     if (!action) printView(name === "Moon print");
     else if (typeof action === "function") action();
     else if (action.includes(" ")) say(action);

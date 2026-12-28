@@ -159,11 +159,10 @@ a:focus-visible {
   padding: 0;
 }
 .hot:hover,
-.hot:focus-visible,
-.hints .hot {
-  background: #ffda8225;
-  box-shadow: 0 0 18px #ffd28e88;
-  border: 1px solid #ffe9bc88;
+.hot:focus-visible {
+  background: none;
+  box-shadow: none;
+  border: none;
 }
 .hot:hover:after,
 .hot:focus-visible:after {

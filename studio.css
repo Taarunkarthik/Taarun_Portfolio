@@ -945,9 +945,6 @@
 .gallery footer button {
   width: min(13%, 60px);
 }
-.board img {
-  object-position: 50% 39%;
-}
 .arcadeWindow .pane {
   container-type: size;
   --light: #23745e;

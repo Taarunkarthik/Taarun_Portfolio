@@ -461,27 +461,6 @@ header button {
   object-fit: cover;
   border-radius: 6px;
 }
-.board {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  padding: 22px;
-  background: #af7842;
-  border-radius: 12px;
-}
-.board button {
-  background: white;
-  padding: 6px 6px 18px;
-  transform: rotate(-4deg);
-  box-shadow: 0 4px 6px #0004;
-}
-.board button:nth-child(even) {
-  transform: rotate(4deg);
-}
-.board img {
-  display: block;
-  width: 100%;
-}
 .paintApp {
   padding: 12px;
   background: #e5e6e9;
@@ -586,14 +565,6 @@ header button {
   }
 }
 
-.board img {
-  aspect-ratio: 764/508;
-  object-fit: cover;
-  max-height: 24vh;
-}
-.board {
-  margin-bottom: 10px;
-}
 .gallery > img {
   aspect-ratio: 1.5;
 }
