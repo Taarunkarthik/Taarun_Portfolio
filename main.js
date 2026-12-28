@@ -1,3 +1,4 @@
+import { tracks, current } from "./tracks.js";
 import { details } from "./data.js";
 import gallery from "./apps/photos.js";
 import { intro, journey, links, projects, esc, ready, github } from "./data.js";
@@ -20,8 +21,9 @@ let count = new Set(JSON.parse(localStorage.found || "[]")),
 const music = new Audio("track1.mp3");
 music.preload = "none";
 music.volume = Number(localStorage.studioVolume ?? 0.45);
-music.onended = () => play(music.src.endsWith("1.mp3") ? 0 : 1);
+music.onended = () => play(current(music) + 1);
 function play(i) {
+  i = (i + tracks.length) % tracks.length;
   music.src = "track" + i + ".mp3";
   music.play().catch(() => say("Tap play to start audio"));
   mute(false);
@@ -363,7 +365,7 @@ const spots = [
     90,
     () => {
       if (music.paused) {
-        play(Math.floor(Math.random() * 2));
+        play(Math.floor(Math.random() * tracks.length));
         say("Studio radio • Playing");
       } else {
         music.pause();

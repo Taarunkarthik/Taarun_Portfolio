@@ -1,3 +1,4 @@
+import { tracks, current } from "./tracks.js";
 export const walls = [
   "Golden Gate",
   "Lake",
@@ -121,11 +122,7 @@ export function island(api, open) {
     b.classList.toggle("playing", active);
     b.innerHTML =
       "<i></i><span>" +
-      (active
-        ? m.src.endsWith("0.mp3")
-          ? "Morning commute"
-          : "Rain on the glass"
-        : "Studio Radio") +
+      (active ? tracks[current(m)][0] : "Studio Radio") +
       "</span><b>" +
       (active ? "▮▮" : "▶") +
       "</b>";

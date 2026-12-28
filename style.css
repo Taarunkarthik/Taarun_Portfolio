@@ -338,14 +338,7 @@ dialog {
   display: flex;
   flex-direction: column;
 }
-.win.big {
-  inset: 34px 0 0 !important;
-  width: 100%;
-  height: calc(100% - 34px);
-  max-height: none;
-  resize: none;
-  border-radius: 0;
-}
+
 .bar {
   background: #e8e7e4;
   display: flex;
@@ -578,9 +571,7 @@ hr {
   border-radius: 6px;
   white-space: nowrap;
 }
-.win.big {
-  height: calc(100% - 106px);
-}
+
 .win:focus {
   outline: none;
 }

@@ -704,9 +704,9 @@
   min-height: min(170px, calc(100% - 34px - var(--dock-space, 90px)));
 }
 #desktop .win.big {
-  inset: 34px 0 var(--dock-space, 90px) !important;
+  inset: 0 !important;
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
   max-height: none;
   min-height: 0;
   resize: none;
@@ -853,4 +853,91 @@
 .barOff.entering #lights:before,
 .barOff.entering #lights:after {
   opacity: 0;
+}
+#desktop:has(> .win.big:not([hidden]))
+  > :is(header, #dock, #icons, .win:not(.big)) {
+  visibility: hidden;
+}
+#desktop .win.big.musicWindow .pane {
+  padding: clamp(12px, 4vh, 48px) 5%;
+  grid-template-columns: min(41vw, 63vh, 600px) min(40vw, 550px);
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-content: center;
+  gap: clamp(10px, 2vh, 24px) clamp(18px, 5vw, 95px);
+}
+#desktop .big.musicWindow .album {
+  grid-row: 1/3;
+  width: 100%;
+  margin: 0;
+}
+#desktop .big.musicWindow footer {
+  grid-column: 2;
+  align-self: start;
+}
+#desktop .big.musicWindow .pane section {
+  align-self: end;
+}
+#desktop .big.musicWindow h2 {
+  font-size: clamp(22px, min(3vw, 5vh), 52px);
+}
+#desktop .big.musicWindow footer button {
+  margin: 0;
+  padding: clamp(5px, 1.5vh, 17px) 10px;
+}
+#desktop .big.musicWindow .pane {
+  background:
+    radial-gradient(ellipse at 25% 40%, #59263e, transparent 62%),
+    linear-gradient(135deg, #29162c, #100f19);
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #desktop .big.musicWindow .pane {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    align-items: stretch;
+    gap: 10px;
+  }
+  #desktop .big.musicWindow .album {
+    width: min(60vw, 31vh);
+    margin: 0 auto;
+    flex: none;
+  }
+  #desktop .big.musicWindow .pane :is(section, footer) {
+    align-self: stretch;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #desktop .big.musicWindow .pane {
+    display: grid;
+    align-content: safe center;
+    padding: 8px 3%;
+    gap: 4px 4vw;
+    grid-template-columns: min(36vw, 66vh) 49vw;
+  }
+  #desktop .big.musicWindow .pane :is(small, p) {
+    display: none;
+  }
+  #desktop .big.musicWindow footer {
+    grid-template-columns: 1fr 1fr;
+  }
+  #desktop .big.musicWindow footer button {
+    font-size: 12px;
+  }
+}
+.musicWindow:not(.big) .pane {
+  padding: 4%;
+  gap: 12px;
+}
+.musicWindow:not(.big) footer {
+  grid-template-columns: repeat(2, 1fr);
+}
+#desktop .big.resumeWindow .pane {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+#desktop .big.resumeWindow iframe {
+  flex: 1;
+  min-height: 0;
 }

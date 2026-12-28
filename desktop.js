@@ -76,6 +76,9 @@ export function init(api) {
   bounds();
   const shell = system({ api, apps, wins, open, desk });
   function focus(w) {
+    for (const other of wins.values())
+      if (other !== w && !other.hidden && other.classList.contains("big"))
+        other.minimize();
     w.hidden = false;
     w.dock?.classList.remove("minimized");
     w.style.zIndex = ++z;
@@ -149,6 +152,7 @@ export function init(api) {
     };
     max.onclick = () => {
       const big = w.classList.toggle("big");
+      if (big) focus(w);
       max.ariaLabel = big ? "Restore size" : "Maximize";
       max.title = max.ariaLabel;
       if (!big) fit(w, w.offsetLeft, w.offsetTop);
